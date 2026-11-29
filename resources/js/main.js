@@ -464,7 +464,7 @@ async function recordOrnament(kind, title, signal) {
   }
 }
 
-for (const button of document.querySelectorAll("[data-save-video]")) {
+for (const button of document.querySelectorAll("[data-save-video]:not([hidden])")) {
   button.addEventListener("click", async () => {
     if (videoExport) return;
     const wish = activePanel === sharePanel ? {kind: "globe", title: submittedTitle} : previewWish;
