@@ -1,0 +1,232 @@
+/* 아트보드 원본 가로 1440 기준. --x와 --y는 왼쪽 위 좌표, --w와 --h는 너비와 높이입니다. */
+
+/* 첫 로딩 시 보이는 오너먼트 세 장 */
+
+.gallery-initial-center {
+  --offset: 0;
+  --side-blur: 0;
+  --card-scale: 1.0;
+  opacity: 1.0;
+}
+
+.gallery-initial-right {
+  --offset: 1;
+  --side-blur: 1;
+  --card-scale: 0.8;
+  opacity: 0.8;
+}
+
+.gallery-initial-left {
+  --offset: -1;
+  --side-blur: 1;
+  --card-scale: 0.8;
+  opacity: 0.8;
+}
+
+/* 소원 및 구매 이벤트 */
+
+#wish-event {
+  --art-height: 3201;
+}
+
+#open-wish-form {
+  --x: 354;
+  --y: 2904;
+  --w: 732;
+  --h: 166;
+}
+
+#purchase-event {
+  --art-height: 5215;
+}
+
+#purchase-button {
+  --x: 241;
+  --y: 4890;
+  --w: 956;
+  --h: 166;
+}
+
+/* 소원 작성 */
+
+#wish-form-panel {
+  --art-height: 1771;
+}
+
+#wish-name {
+  --x: 513;
+  --y: 334;
+  --w: 783;
+  --h: 104;
+}
+
+#wish-form [name="phonePrefix"] {
+  --x: 513;
+  --y: 481;
+  --w: 250;
+  --h: 105;
+}
+
+#wish-form [name="phoneMiddle"] {
+  --x: 780;
+  --y: 481;
+  --w: 250;
+  --h: 105;
+}
+
+#wish-form [name="phoneEnd"] {
+  --x: 1047;
+  --y: 481;
+  --w: 250;
+  --h: 105;
+}
+
+#wish-title {
+  --x: 149;
+  --y: 739;
+  --w: 1147;
+  --h: 104;
+}
+
+#wish-message {
+  --x: 149;
+  --y: 1013;
+  --w: 1147;
+  --h: 349;
+}
+
+#wish-count {
+  --x: 1016;
+  --y: 908;
+  --w: 280;
+  --h: 72;
+}
+
+#submit-wish {
+  --x: 359;
+  --y: 1462;
+  --w: 722;
+  --h: 183;
+}
+
+/* 오너먼트 공유 */
+
+#wish-share-panel {
+  --art-height: 2608;
+}
+
+#share-snow {
+  --x: 151;
+  --y: 393;
+  --w: 535;
+  --h: 865;
+  pointer-events: none;
+}
+
+.share-ornament-title {
+  --x: 289;
+  --y: 991;
+  --w: 258;
+  --h: 165;
+  --type-size: 46;
+}
+
+.share-tree-title {
+  --x: 995;
+  --y: 832;
+  --w: 64;
+  --h: 39;
+  --type-size: 10;
+}
+
+#save-ornament {
+  --x: 186;
+  --y: 2303;
+  --w: 510;
+  --h: 160;
+}
+
+#show-wish-complete {
+  --x: 744;
+  --y: 2303;
+  --w: 510;
+  --h: 160;
+}
+
+/* 등록 완료 */
+
+#wish-complete-panel {
+  --art-height: 3219;
+}
+
+#wish-complete-panel .globe-title {
+  --x: 642;
+  --y: 982;
+  --w: 165;
+  --h: 106;
+  --type-size: 29;
+}
+
+#wish-complete-panel [data-scroll-target="wish-tree"] {
+  --x: 354;
+  --y: 1486;
+  --w: 732;
+  --h: 166;
+}
+
+#wish-complete-panel [data-scroll-target="purchase-event"] {
+  --x: 354;
+  --y: 2919;
+  --w: 732;
+  --h: 166;
+}
+
+/* 완료 이미지의 트리 양옆. 명패와 별은 비워 둡니다. */
+.completion-snow {
+  --x: 335;
+  --y: 546;
+  --w: 750;
+  --h: 470;
+  pointer-events: none;
+}
+
+.completion-snow span {
+  position: absolute;
+  width: 7%;
+  aspect-ratio: 68 / 63;
+  opacity: 0;
+  background: url("../images/wish-last-snowflake.png") center / contain no-repeat;
+}
+
+.completion-snow span:nth-child(1) {
+  left: 21%; top: 12%; width: 6%;
+  --drift: -0.9em; --turn: 26deg; --light: .8; --time: 3.18s;
+}
+
+.completion-snow span:nth-child(2) {
+  left: 76%; top: 21%; width: 8%;
+  --drift: -0.4em; --turn: -32deg; --light: .88; --time: 3.12s;
+}
+
+.completion-snow span:nth-child(3) {
+  left: 9%; top: 62%; width: 7%;
+  --drift: -0.7em; --turn: -19deg; --light: .75; --time: 3.04s;
+}
+
+.completion-snow span:nth-child(4) {
+  left: 92%; top: 69%; width: 5%;
+  --drift: -1em; --turn: 44deg; --light: .72; --time: 3.2s;
+}
+
+/* 제목은 트리가 보이기 시작한 뒤 2.35초에 선명해집니다. 눈꽃은 조금 더 오래 남습니다. */
+@media (prefers-reduced-motion: no-preference) {
+  .wish-intro-open #wish-complete-panel:not([hidden]) .completion-snow span {
+    animation: completion-snow-drift var(--time) ease-in-out both;
+  }
+}
+
+@keyframes completion-snow-drift {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0); }
+  28%, 57% { opacity: var(--light); }
+  100% { opacity: 0; transform: translate(var(--drift), 1.1em) rotate(var(--turn)); }
+}

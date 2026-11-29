@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#020921">
+  <title>꿈꾸는 소원트리 | 킨도 베베가드 나이트</title>
+  <meta name="description" content="킨도 베베가드 나이트와 함께 우리 가족의 소원을 남기고 크리스마스 소원트리를 완성해 보세요.">
+  <link rel="stylesheet" href="resources/css/style.css?v=50ca15a69a">
+  <link rel="stylesheet" href="resources/css/layout.css?v=b7123643cc">
+  <script src="resources/js/ornament-carousel.js?v=c2682b0b83" defer></script>
+  <script src="resources/js/ornament-art.js?v=e3d77bb743" defer></script>
+  <script src="resources/js/wish-card.js?v=392e42e3a7" defer></script>
+  <script src="resources/js/wish-snow-art.js?v=8ddbf6af53" defer></script>
+  <script src="resources/js/sample-wishes.js?v=7385c7e50e" defer></script>
+  <script src="resources/js/tree-poster-layout.js?v=7f25da81a2" defer></script>
+  <script src="resources/js/main.js?v=737e8dd143" defer></script>
+  <script src="resources/js/fir-rebuilt-art.js?v=8446c1eec1" defer></script>
+  <script src="resources/js/fir-rebuilt.js?v=03c95273e6" defer></script>
+</head>
+<body>
+  <main class="campaign">
+    <section id="wish-tree" class="artboard" aria-labelledby="campaign-heading" tabindex="-1">
+      <h1 id="campaign-heading" class="sr-only">꿈꾸는 소원트리</h1>
+      <img class="artwork" src="resources/images/hero.webp" width="1440" height="2670" fetchpriority="high"
+        alt="아이의 편안한 밤을 위해 탄생한 킨도 베베가드 나이트. 올겨울, 우리 가족의 소원을 나누고 특별한 크리스마스트리를 함께 완성해 주세요.">
+      <div class="turntable-group">
+        <div id="rotating-tree" class="rotating-tree" role="region" aria-label="크리스마스 소원트리">
+          <img id="tree-source-front" src="resources/images/tree-start.webp" width="1101" height="1668" fetchpriority="high" alt="크리스마스 소원트리 정면">
+          <canvas id="tree-front-ink" width="1101" height="1668" aria-hidden="true"></canvas>
+          <canvas id="wish-tree-canvas" tabindex="0" aria-label="좌우로 드래그하거나 방향키로 트리를 돌려보세요"></canvas>
+        </div>
+      </div>
+      <div class="tree-angle-guide" hidden>
+        <span class="tree-angle-readout">
+          <span hidden>회전 각도 <span id="tree-angle-value">0°</span></span>
+          <button type="button" id="tree-spin" class="tree-action" data-control disabled>회전 정지</button>
+          <button type="button" id="tree-home" class="tree-action" data-control disabled>정면 보기</button>
+        </span>
+      </div>
+    </section>
+
+    <section id="wish-ornaments" class="artboard ornament-gallery" aria-labelledby="ornaments-heading" tabindex="-1">
+      <h2 id="ornaments-heading" class="sr-only">소원 오너먼트</h2>
+      <img class="artwork" src="resources/images/ornaments.webp" width="1440" height="1583" alt="">
+      <div id="ornament-gallery-scroll" class="ornament-gallery-scroll" role="region" aria-labelledby="ornaments-heading"
+        aria-describedby="ornament-gallery-instructions" tabindex="0">
+        <ul id="ornament-gallery-list" class="ornament-gallery-list" role="list">
+          <li class="ornament-gallery-item gallery-initial-center" data-current="true">
+            <button type="button" class="ornament-gallery-button" aria-label="소원 작성하기" aria-haspopup="dialog" tabindex="0"><img src="resources/images/wish-soldier.webp" alt="" draggable="false"></button>
+          </li>
+          <li class="ornament-gallery-item gallery-initial-right" data-current="false">
+            <button type="button" class="ornament-gallery-button" aria-label="소원 작성하기" aria-haspopup="dialog" tabindex="-1"><img src="resources/images/wish-globe.webp" alt="" draggable="false"></button>
+          </li>
+          <li class="ornament-gallery-item gallery-initial-left" data-current="false">
+            <button type="button" class="ornament-gallery-button" aria-label="소원 작성하기" aria-haspopup="dialog" tabindex="-1"><img src="resources/images/wish-stocking.webp" alt="" draggable="false"></button>
+          </li>
+        </ul>
+      </div>
+      <p id="ornament-gallery-instructions" class="sr-only">좌우로 스크롤하여 더 많은 소원을 만나보세요.</p>
+    </section>
+
+    <section id="wish-event" class="artboard" aria-labelledby="wish-event-heading">
+      <h2 id="wish-event-heading" class="sr-only">이벤트 1. 꿈꾸는 소원트리, 당신의 소원은?</h2>
+      <img class="artwork" src="resources/images/wish-event.webp" width="1440" height="3201" loading="lazy" decoding="async"
+        alt="가족을 위한 소원을 작성하고 나만의 위시 오너먼트를 만들어 보세요. 이벤트 기간은 2026년 12월 3일부터 27일까지이며 당첨자 발표는 12월 29일입니다. 경품은 시그니엘 서울 더라운지 이용권과 올리브영 상품권입니다.">
+      <button id="open-wish-form" class="art-button" type="button" aria-haspopup="dialog">
+        <span class="sr-only">소원 작성하기</span>
+      </button>
+    </section>
+
+    <section id="purchase-event" class="artboard" aria-labelledby="purchase-heading" tabindex="-1">
+      <h2 id="purchase-heading" class="sr-only">이벤트 2. 베베가드 나이트 오픈 특가</h2>
+      <img class="artwork" src="resources/images/purchase-event.webp" width="1440" height="5215" loading="lazy" decoding="async"
+        alt="베베가드 나이트 2박스 구매 시 킨도 에티켓 키트 증정. 밴드형 78,000원, 팬티형 102,000원.">
+      <button id="purchase-button" class="art-button" type="button" disabled>
+        <span class="sr-only">베베가드 나이트 구매하러 GO!</span>
+      </button>
+    </section>
+
+    <section class="artboard" aria-labelledby="notes-heading">
+      <h2 id="notes-heading" class="sr-only">유의사항</h2>
+      <img class="artwork" src="resources/images/notes.webp" width="1440" height="1210" loading="lazy" decoding="async"
+        alt="이벤트 참여는 1인 1회 가능하며, 중복 참여 및 부정한 방법으로 응모한 경우 당첨 대상에서 제외될 수 있습니다.">
+    </section>
+  </main>
+
+  <dialog id="wish-dialog" class="wish-dialog" aria-labelledby="wish-form-heading">
+    <div class="dialog-toolbar">
+      <button id="close-wish-dialog" class="dialog-close" type="button" aria-label="팝업 닫기">×</button>
+    </div>
+
+    <section id="wish-form-panel" class="popup-panel artboard" aria-labelledby="wish-form-heading">
+      <h2 id="wish-form-heading" class="sr-only" tabindex="-1">나의 오너먼트 만들기</h2>
+      <img class="artwork" src="resources/images/wish-form.webp" width="1440" height="1771" loading="lazy" alt="">
+      <form id="wish-form" method="dialog" autocomplete="off">
+        <input class="art-input" id="wish-name" name="fullName" type="text" required maxlength="40" aria-label="성함"
+          placeholder="성함을 입력해 주세요.">
+        <input class="art-input phone" name="phonePrefix" type="tel" inputmode="numeric" required maxlength="3"
+          pattern="[0-9]{3}" aria-label="연락처 첫 세 자리" placeholder="010">
+        <input class="art-input phone" name="phoneMiddle" type="tel" inputmode="numeric" required maxlength="4"
+          pattern="[0-9]{4}" aria-label="연락처 가운데 네 자리" placeholder="1234">
+        <input class="art-input phone" name="phoneEnd" type="tel" inputmode="numeric" required maxlength="4"
+          pattern="[0-9]{4}" aria-label="연락처 마지막 네 자리" placeholder="5678">
+        <input class="art-input" id="wish-title" name="wishTitle" type="text" required maxlength="15"
+          aria-label="소원 타이틀, 최대 15자" placeholder="예) 킨도야 사랑해">
+        <textarea class="art-input message" id="wish-message" name="wishMessage" required maxlength="99"
+          aria-label="소원 작성, 최대 99자" placeholder="이루고 싶은 소원을 자유롭게 작성해 주세요."></textarea>
+        <output class="art-position character-count" id="wish-count" for="wish-message" aria-live="off">0/99자</output>
+        <button id="submit-wish" class="art-button" type="submit">
+          <span class="sr-only">소원 등록하기</span>
+        </button>
+      </form>
+    </section>
+
+    <section id="wish-share-panel" class="popup-panel artboard" aria-labelledby="wish-share-heading" hidden>
+      <h2 id="wish-share-heading" class="sr-only" tabindex="-1">공유 이벤트. 나의 오너먼트 자랑하기</h2>
+      <img class="artwork" src="resources/images/wish-share.webp" width="1440" height="2608" loading="lazy"
+        alt="나만의 위시 오너먼트를 저장하고 인스타그램 피드에 킨도 공식 계정을 태그해 공유해 주세요. 경품은 베베가드 나이트 1박스이며 총 30명에게 드립니다.">
+      <a class="video-save share-video-save" data-save-video role="button" tabindex="0">눈송이 영상 저장</a>
+      <canvas id="share-snow" class="art-position" width="535" height="865" aria-hidden="true"></canvas>
+      <span class="art-position globe-title share-ornament-title" data-wish-title aria-hidden="true"></span>
+      <span class="art-position globe-title share-tree-title" data-wish-title aria-hidden="true"></span>
+      <button id="save-ornament" class="art-button" type="button">
+        <span class="sr-only">위시 오너먼트 저장하기</span>
+      </button>
+      <button id="show-wish-complete" class="art-button" type="button">
+        <span class="sr-only">소원 보러 가기</span>
+      </button>
+      <p id="download-status" class="download-status sr-only" role="status"></p>
+    </section>
+
+    <section id="wish-loading-panel" class="popup-panel wish-loading" aria-labelledby="wish-loading-heading" hidden>
+      <video id="wish-loading-snow" src="resources/images/wish-loading-snow.mp4?v=8dd8eff527" preload="none" muted playsinline aria-hidden="true"></video>
+      <h2 id="wish-loading-heading" tabindex="-1">소원트리를 여는 중…</h2>
+      <button id="skip-wish-loading" type="button">바로 보기</button>
+    </section>
+
+    <section id="wish-complete-panel" class="popup-panel artboard" aria-labelledby="wish-complete-heading" hidden>
+      <h2 id="wish-complete-heading" class="sr-only" tabindex="-1">꿈꾸는 소원트리</h2>
+      <img class="artwork" src="resources/images/wish-complete.webp" width="1440" height="3219" loading="lazy"
+        alt="소원 등록이 완료되었습니다. 소원은 소원트리에서 확인 가능합니다. 베베가드 나이트 2박스 구매 시 킨도 에티켓 키트를 증정합니다.">
+      <div class="art-position completion-snow" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <span class="art-position globe-title" data-wish-title aria-hidden="true"></span>
+      <button class="art-button" type="button" data-scroll-target="wish-tree">
+        <span class="sr-only">소원 보러가기</span>
+      </button>
+      <button class="art-button" type="button" data-scroll-target="purchase-event">
+        <span class="sr-only">구매 혜택 보러가기</span>
+      </button>
+    </section>
+
+    <section id="ornament-preview-panel" class="popup-panel ornament-preview" aria-labelledby="ornament-preview-heading" hidden>
+      <div class="ornament-preview-art artboard">
+        <img class="artwork" src="resources/images/ornament-popup.webp" width="1440" height="1162" loading="lazy" alt="">
+        <canvas id="ornament-preview-image" class="ornament-preview-image" role="img" aria-label="소원 제목이 적힌 오너먼트"></canvas>
+      </div>
+      <div class="ornament-preview-base">
+        <div class="ornament-preview-copy">
+          <small id="sample-wish-label" hidden>샘플 소원</small>
+          <h2 id="ornament-preview-heading" tabindex="-1"></h2>
+          <p id="ornament-preview-message"></p>
+          <div class="ornament-downloads">
+            <a id="ornament-preview-save" class="ornament-preview-save" download="kindoh-wish-ornament.png" aria-disabled="true">이미지 저장</a>
+            <a class="ornament-preview-save video-save" data-save-video role="button" tabindex="0">눈송이 영상 저장</a>
+          </div>
+          <p id="ornament-preview-status" class="download-status sr-only" role="status"></p>
+        </div>
+      </div>
+    </section>
+  </dialog>
+</body>
+</html>
