@@ -490,7 +490,7 @@ html:has(.wish-dialog[open]) {
 
 @media (prefers-reduced-motion: no-preference) {
   #wish-loading-snow:not([hidden]) {
-    animation: completion-video-fade 5.4s ease-in-out both;
+    animation: completion-video-fade 6.75s ease-in-out both;
   }
 }
 
@@ -500,5 +500,5 @@ html:has(.wish-dialog[open]) {
 
 @keyframes completion-video-fade {
   0%, 100% { opacity: 0; }
-  14%, 54% { opacity: .92; }
+  14%, 43% { opacity: .92; }
 }

@@ -222,7 +222,7 @@ form.addEventListener("submit", (event) => {
   updateCount();
   downloadStatus.classList.add("sr-only");
   downloadStatus.textContent = "";
-  completePanel.querySelector(".artwork").loading = "eager";
+  for (const image of completePanel.querySelectorAll("img[loading=lazy]")) image.loading = "eager";
   showPanel(sharePanel);
   playSnow(document.querySelector("#share-snow"));
 });
@@ -243,6 +243,7 @@ function openWishComplete() {
   showPanel(completePanel);
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   loadingSnow.currentTime = 0;
+  loadingSnow.playbackRate = 0.8;
   // 재생이 차단돼도 이미지와 버튼은 바로 사용할 수 있습니다.
   loadingSnow.play().catch(() => {});
 }
