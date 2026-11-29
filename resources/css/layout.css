@@ -232,7 +232,7 @@
   }
   #wish-complete-panel:not([hidden]) .completion-branches {
     display: block;
-    animation: completion-ornament-reveal 4.4s ease-in-out .35s both;
+    animation: completion-ornament-reveal 2.4s cubic-bezier(.25, .5, .4, 1) both;
   }
   #wish-complete-panel:not([hidden]) [data-wish-title] {
     animation: completion-title-appear 2s ease-in-out 3.2s backwards;
