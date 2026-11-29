@@ -393,6 +393,7 @@ function resetVideoExport() {
   controller.abort();
   if (url) URL.revokeObjectURL(url);
   button.disabled = false;
+  button.hidden = false;
   button.removeAttribute("aria-busy");
   button.textContent = "눈송이 영상 저장";
 }
@@ -487,7 +488,7 @@ for (const button of document.querySelectorAll("[data-save-video]")) {
       downloadLink.click();
       downloadLink.remove();
       button.removeAttribute("aria-busy");
-      button.textContent = "영상 다시 받기";
+      button.hidden = true;
       status.textContent = "눈송이 영상 다운로드를 시작했어요.";
     } catch {
       if (videoExport !== job) return;
