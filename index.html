@@ -6,15 +6,15 @@
   <meta name="theme-color" content="#020921">
   <title>꿈꾸는 소원트리 | 킨도 베베가드 나이트</title>
   <meta name="description" content="킨도 베베가드 나이트와 함께 우리 가족의 소원을 남기고 크리스마스 소원트리를 완성해 보세요.">
-  <link rel="stylesheet" href="resources/css/style.css?v=5745e43b93">
-  <link rel="stylesheet" href="resources/css/layout.css?v=99a3628f90">
+  <link rel="stylesheet" href="resources/css/style.css?v=c5dd750f99">
+  <link rel="stylesheet" href="resources/css/layout.css?v=d7eaa6d602">
   <script src="resources/js/ornament-carousel.js?v=c2682b0b83" defer></script>
   <script src="resources/js/ornament-art.js?v=e3d77bb743" defer></script>
   <script src="resources/js/wish-card.js?v=202a73a220" defer></script>
   <script src="resources/js/wish-snow-art.js?v=8ddbf6af53" defer></script>
   <script src="resources/js/sample-wishes.js?v=7385c7e50e" defer></script>
   <script src="resources/js/tree-poster-layout.js?v=7f25da81a2" defer></script>
-  <script src="resources/js/main.js?v=9420e82a4c" defer></script>
+  <script src="resources/js/main.js?v=e914a911c8" defer></script>
   <script src="resources/js/fir-rebuilt-art.js?v=8446c1eec1" defer></script>
   <script src="resources/js/fir-rebuilt.js?v=ab5520ca7a" defer></script>
 </head>
@@ -131,16 +131,11 @@
       <p id="download-status" class="download-status sr-only" role="status"></p>
     </section>
 
-    <section id="wish-loading-panel" class="popup-panel wish-loading" aria-labelledby="wish-loading-heading" hidden>
-      <video id="wish-loading-snow" src="resources/images/wish-loading-snow.mp4?v=8dd8eff527" preload="none" muted playsinline aria-hidden="true"></video>
-      <h2 id="wish-loading-heading" tabindex="-1">소원트리를 여는 중…</h2>
-      <button id="skip-wish-loading" type="button">바로 보기</button>
-    </section>
-
     <section id="wish-complete-panel" class="popup-panel artboard" aria-labelledby="wish-complete-heading" hidden>
       <h2 id="wish-complete-heading" class="sr-only" tabindex="-1">꿈꾸는 소원트리</h2>
       <img class="artwork" src="resources/images/wish-complete.webp" width="1440" height="3219" loading="lazy"
         alt="소원 등록이 완료되었습니다. 소원은 소원트리에서 확인 가능합니다. 베베가드 나이트 2박스 구매 시 킨도 에티켓 키트를 증정합니다.">
+      <video id="wish-loading-snow" class="art-position" src="resources/images/wish-loading-snow.mp4?v=8dd8eff527" preload="none" muted hidden playsinline aria-hidden="true"></video>
       <div class="art-position completion-snow" aria-hidden="true">
         <span></span><span></span><span></span><span></span>
       </div>

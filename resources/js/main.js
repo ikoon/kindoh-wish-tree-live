@@ -1,7 +1,6 @@
 const dialog = document.querySelector("#wish-dialog");
 const form = document.querySelector("#wish-form");
 const sharePanel = document.querySelector("#wish-share-panel");
-const loadingPanel = document.querySelector("#wish-loading-panel");
 const loadingSnow = document.querySelector("#wish-loading-snow");
 const completePanel = document.querySelector("#wish-complete-panel");
 const formPanel = document.querySelector("#wish-form-panel");
@@ -29,7 +28,7 @@ let previewRequest = 0;
 let previewDownloadUrl = "";
 
 function showPanel(panel) {
-  cancelCompletionIntro();
+  stopCompletionSnow();
   resetVideoExport();
   stopSnow();
   const heading = panel.querySelector("h2");
@@ -153,7 +152,7 @@ dialog.addEventListener("click", (event) => {
 
 dialog.addEventListener("close", () => {
   if (!dialog.open) {
-    cancelCompletionIntro();
+    stopCompletionSnow();
     resetVideoExport();
     stopSnow();
     setPreviewDownload("");
@@ -228,103 +227,26 @@ form.addEventListener("submit", (event) => {
   playSnow(document.querySelector("#share-snow"));
 });
 
-// 등록한 소원의 완료 이미지를 열기 전에 눈꽃 영상을 한 번 재생합니다.
-let completionIntro;
-function cancelCompletionIntro() {
-  if (!completionIntro) return;
-  completionIntro.abort();
-  completionIntro = null;
+// 완료 팝업은 바로 열고, 눈꽃 영상만 트리 그림 위에서 한 번 재생합니다.
+function stopCompletionSnow() {
   loadingSnow.pause();
+  loadingSnow.hidden = true;
 }
+
+loadingSnow.addEventListener("playing", () => {
+  if (!loadingSnow.paused && dialog.open && activePanel === completePanel) loadingSnow.hidden = false;
+});
+loadingSnow.addEventListener("ended", stopCompletionSnow);
+loadingSnow.addEventListener("error", stopCompletionSnow);
 
 function openWishComplete() {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    showPanel(completePanel);
-    return;
-  }
-
-  // 공유 화면에서 누른 위치를 보존한 채 눈꽃 레이어를 그 위에 겹칩니다.
-  const shareOffset = sharePanel.getBoundingClientRect().top - dialog.getBoundingClientRect().top;
-  const shareHeight = dialog.clientHeight;
-  showPanel(loadingPanel);
-  const intro = new AbortController();
-  completionIntro = intro;
-  const options = {once: true, signal: intro.signal};
-  dialog.classList.add("wish-intro-open");
-  sharePanel.inert = true;
-  sharePanel.hidden = false;
-  sharePanel.style.setProperty("--intro-share-top", shareOffset + "px");
-  const entry = loadingPanel.animate([{opacity: 0}, {opacity: 1}], {
-    duration: 560, easing: "ease-in-out"
-  });
-  const targetHeight = loadingPanel.getBoundingClientRect().height;
-  const resize = loadingPanel.animate([{height: shareHeight + "px"}, {height: targetHeight + "px"}], {
-    duration: 560, easing: "ease-in-out"
-  });
-
-  const artwork = completePanel.querySelector(".artwork");
-  const imageReady = artwork.decode().catch(() => {});
-  // 트리를 먼저 드러내고, 남은 눈꽃 사이로 카드 제목이 뒤따라 나타납니다.
-  const revealDurationMs = 3200;
-  let reveal;
-  function revealComplete() {
-    if (reveal) return reveal;
-    reveal = imageReady.then(async () => {
-      if (intro.signal.aborted) return;
-      sharePanel.hidden = true;
-      completePanel.inert = true;
-      completePanel.hidden = false;
-      loadingPanel.classList.add("is-revealing");
-      const fade = loadingPanel.animate([{opacity: 1}, {opacity: 0}], {
-        duration: revealDurationMs, easing: "cubic-bezier(.34,.08,.53,1)", fill: "forwards"
-      });
-      const settle = completePanel.animate([{transform: "scale(1.014)"}, {transform: "scale(1)"}], {
-        duration: revealDurationMs, easing: "cubic-bezier(.22,.68,.22,1)"
-      });
-      const title = completePanel.querySelector("[data-wish-title]");
-      const lettering = title.animate([{opacity: 0}, {opacity: 1}], {
-        delay: 1250, duration: 1100, easing: "ease-in-out", fill: "backwards"
-      });
-      intro.signal.addEventListener("abort", () => {
-        fade.cancel();
-        settle.cancel();
-        lettering.cancel();
-      }, {once: true});
-      await fade.finished.catch(() => {});
-    });
-    return reveal;
-  }
-
-  function finish() {
-    if (!intro.signal.aborted && dialog.open && activePanel === loadingPanel) showPanel(completePanel);
-  }
-  loadingSnow.addEventListener("timeupdate", () => {
-    if ((loadingSnow.duration - loadingSnow.currentTime) * 1000 <= revealDurationMs) revealComplete();
-  }, {signal: intro.signal});
-  loadingSnow.addEventListener("ended", () => revealComplete().then(finish), options);
-  loadingSnow.addEventListener("error", finish, options);
-  let timeout = setTimeout(finish, 10000);
-  loadingSnow.addEventListener("playing", () => {
-    clearTimeout(timeout);
-    timeout = setTimeout(finish, (loadingSnow.duration + 2.5) * 1000);
-  }, options);
-  intro.signal.addEventListener("abort", () => {
-    clearTimeout(timeout);
-    entry.cancel();
-    resize.cancel();
-    sharePanel.hidden = true;
-    sharePanel.inert = false;
-    sharePanel.style.removeProperty("--intro-share-top");
-    completePanel.hidden = true;
-    completePanel.inert = false;
-    loadingPanel.classList.remove("is-revealing");
-    dialog.classList.remove("wish-intro-open");
-  }, {once: true});
+  showPanel(completePanel);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   loadingSnow.currentTime = 0;
-  loadingSnow.play().catch(finish);
+  // 재생이 차단돼도 이미지와 버튼은 바로 사용할 수 있습니다.
+  loadingSnow.play().catch(() => {});
 }
 
-document.querySelector("#skip-wish-loading").addEventListener("click", () => showPanel(completePanel));
 document.querySelector("#show-wish-complete").addEventListener("click", openWishComplete);
 
 for (const button of dialog.querySelectorAll("[data-scroll-target]")) {

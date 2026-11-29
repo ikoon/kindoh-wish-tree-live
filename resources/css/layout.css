@@ -217,7 +217,13 @@
 
 /* 제목은 트리가 보이기 시작한 뒤 2.35초에 선명해집니다. 눈꽃은 조금 더 오래 남습니다. */
 @media (prefers-reduced-motion: no-preference) {
-  .wish-intro-open #wish-complete-panel:not([hidden]) .completion-snow span {
+  #wish-complete-panel:not([hidden]) .artwork {
+    animation: completion-art-appear 1s ease-out;
+  }
+  #wish-complete-panel:not([hidden]) [data-wish-title] {
+    animation: completion-title-appear 1.1s ease-in-out 1.25s backwards;
+  }
+  #wish-complete-panel:not([hidden]) .completion-snow span {
     animation: completion-snow-drift var(--time) ease-in-out both;
   }
 }
@@ -226,4 +232,14 @@
   0% { opacity: 0; transform: translate(0, 0) rotate(0); }
   28%, 57% { opacity: var(--light); }
   100% { opacity: 0; transform: translate(var(--drift), 1.1em) rotate(var(--turn)); }
+}
+
+@keyframes completion-art-appear {
+  from { opacity: .8; }
+  to { opacity: 1; }
+}
+
+@keyframes completion-title-appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }

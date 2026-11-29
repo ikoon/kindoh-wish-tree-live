@@ -474,84 +474,31 @@ html:has(.wish-dialog[open]) {
 .video-save:disabled{cursor:not-allowed;opacity:.55}
 .video-save[aria-busy="true"]{cursor:progress}
 
-/* 소원 등록 완료 팝업의 눈꽃 영상 */
-.wish-loading {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  width: 100%;
-  aspect-ratio: 1440 / 3219;
-  max-height: calc(100dvh - 24px);
-  color: #fff9ee;
-  background: radial-gradient(ellipse at 50% 44%, #233c5c 0%, #10213a 48%, #081323 100%);
-}
+/* 완료 이미지 상단의 트리 창에 눈꽃만 겹칩니다. */
+#wish-complete-panel { isolation: isolate; }
 
 #wish-loading-snow {
-  position: absolute;
-  top: 43%;
-  left: 50%;
-  width: 135%;
-  transform: translate(-50%, -50%);
+  --x: 102;
+  --y: 411;
+  --w: 1236;
+  --h: 747;
+  object-fit: cover;
   mix-blend-mode: screen;
+  mask-image: radial-gradient(ellipse, black 48%, transparent 77%);
   pointer-events: none;
 }
 
-#wish-loading-heading {
-  position: absolute;
-  top: 67%;
-  width: 100%;
-  margin: 0;
-  text-align: center;
-  font-size: clamp(16px, 4cqw, 24px);
-  font-weight: 600;
+@media (prefers-reduced-motion: no-preference) {
+  #wish-loading-snow:not([hidden]) {
+    animation: completion-video-fade 5.4s ease-in-out both;
+  }
 }
 
-#wish-loading-heading:focus {
-  outline: none;
+@media (prefers-reduced-motion: reduce) {
+  #wish-loading-snow { display: none; }
 }
 
-#skip-wish-loading {
-  position: absolute;
-  bottom: 6%;
-  left: 50%;
-  transform: translateX(-50%);
-  min-height: 44px;
-  padding: 0 1.25em;
-  border: 1px solid #a9b8cb;
-  border-radius: 999px;
-  background: transparent;
-  color: #fff9ee;
-  font: inherit;
-  cursor: pointer;
-}
-
-/* 눈꽃 영상이 두 화면 위에서 페이드 인·아웃하는 동안 팝업의 스크롤 위치를 고정합니다. */
-.wish-dialog.wish-intro-open {
-  overflow: hidden;
-}
-
-.wish-intro-open #wish-share-panel,
-.wish-intro-open #wish-complete-panel {
-  position: absolute;
-  inset: 0 0 auto;
-  transform-origin: 50% 0;
-  pointer-events: none;
-}
-
-.wish-intro-open #wish-share-panel {
-  top: var(--intro-share-top, 0px);
-}
-
-.wish-intro-open .wish-loading {
-  z-index: 1;
-}
-
-.wish-loading #wish-loading-heading,
-.wish-loading #skip-wish-loading {
-  transition: opacity 420ms ease;
-}
-
-.wish-loading.is-revealing #wish-loading-heading,
-.wish-loading.is-revealing #skip-wish-loading {
-  opacity: 0;
+@keyframes completion-video-fade {
+  0%, 100% { opacity: 0; }
+  14%, 54% { opacity: .92; }
 }
