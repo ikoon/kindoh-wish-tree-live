@@ -193,8 +193,10 @@ form.addEventListener("submit", (event) => {
   // submit 콜백을 async로 바꾸고 등록 결과를 기다리세요. 저장에 성공한 뒤에만 아래 폼 초기화와 화면 전환을 실행합니다.
   // 저장 실패 시 입력값을 유지해 재시도할 수 있게 하고, 요청 중에는 중복 제출을 막으세요.
   addWish(submittedTitle, wishMessage.value.trim());
+  const titleLayout = wishCards.layout(document.createElement("canvas").getContext("2d"), submittedTitle, 254, 148);
   for (const label of dialog.querySelectorAll("[data-wish-title]")) {
-    label.textContent = submittedTitle;
+    label.textContent = titleLayout.lines.join("\n");
+    label.style.setProperty("--title-ratio", titleLayout.size / 254);
   }
 
   form.reset();
@@ -357,7 +359,7 @@ function drawComposition(canvas, ornament, title, sprite, frame) {
   if (title) {
     context.save();
     context.scale(canvas.width / 535, canvas.height / 865);
-    drawGlobeTitle(context, title);
+    wishCards.write(context, title, 266, 673, 254, 148);
     context.restore();
   }
 }
@@ -519,38 +521,6 @@ async function createOrnamentPng(kind, title = "") {
   return file;
 }
 
-function drawGlobeTitle(context, title) {
-  context.font = '600 46px "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
-  context.fillStyle = "#3a291c";
-  context.textAlign = "center";
-  context.textBaseline = "middle";
-
-  const lines = [];
-  let line = "";
-  for (const word of title.split(/\s+/)) {
-    const nextLine = line ? line + " " + word : word;
-    if (context.measureText(nextLine).width <= 254) {
-      line = nextLine;
-      continue;
-    }
-
-    if (line) lines.push(line);
-    line = "";
-    for (const character of word) {
-      if (context.measureText(line + character).width > 254) {
-        lines.push(line);
-        line = "";
-      }
-      line += character;
-    }
-  }
-  if (line) lines.push(line);
-
-  const firstLineY = 673 - (lines.length - 1) * 27;
-  for (const [index, titleLine] of lines.entries()) {
-    context.fillText(titleLine, 266, firstLineY + index * 54);
-  }
-}
 
 function setPreviewDownload(url) {
   if (previewDownloadUrl) URL.revokeObjectURL(previewDownloadUrl);

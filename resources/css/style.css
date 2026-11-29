@@ -325,7 +325,8 @@ html:has(.wish-dialog[open]) {
   text-align: center;
   word-break: keep-all;
   overflow-wrap: anywhere;
-  font: 600 calc(var(--type-size) * 100cqw / 1440) / 1.18 "Nanum Pen Script", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  white-space: pre;
+  font: 700 calc(var(--w) * var(--title-ratio, .22) * 100cqw / 1440) / 1.08 "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   color: #3a291c;
   pointer-events: none;
 }
@@ -364,7 +365,7 @@ html:has(.wish-dialog[open]) {
 
 .ornament-preview-copy h2 {
   margin: 0;
-  font-size: clamp(17px, 4.4cqw, 30px);
+  font-size: clamp(22px, 5.6cqw, 36px);
   line-height: 1.35;
   word-break: keep-all;
   overflow-wrap: anywhere;
@@ -446,7 +447,22 @@ html:has(.wish-dialog[open]) {
 #wish-tree:not([data-turned]) .tree-angle-guide{visibility:visible}
 .tree-action{pointer-events:auto;color:inherit;background:transparent;border:1px solid #9ba8b6;border-radius:.4em;padding:.22em .48em;font:inherit}
 .ornament-gallery-button{position:relative}
-.ornament-gallery-title{position:absolute;top:calc(50% + 29% * var(--card-scale));left:12%;width:76%;transform:translateY(-50%) scale(var(--card-scale));color:#482e20;font-size:clamp(9px,2.4cqw,32px);font-weight:650;text-align:center;word-break:keep-all;overflow-wrap:anywhere;pointer-events:none}
+.ornament-gallery-title {
+  position: absolute;
+  top: calc(50% + 29% * var(--card-scale));
+  left: 12%;
+  width: 76%;
+  transform: translateY(-50%) scale(var(--card-scale));
+  color: #42291d;
+  font-size: clamp(14px, 4.1cqw, 44px);
+  font-weight: 700;
+  line-height: 1.12;
+  text-align: center;
+  text-wrap: balance;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
 .tree-action:disabled{opacity:.45}
 .ornament-downloads{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
 .ornament-downloads .ornament-preview-save{min-width:0}

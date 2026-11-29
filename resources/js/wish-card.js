@@ -12,22 +12,49 @@ const wishCards = {
     return assignments;
   },
 
-  write(context, text, x, y, width) {
+  // 명패 안에서 가장 크게 읽히는 줄 수를 고릅니다. 비슷한 폭이면 띄어쓰기에서 나눕니다.
+  layout(context, text, width, height) {
+    const chars = Array.from(text.trim());
+    const family = '"Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+    context.font = '700 100px ' + family;
+    const measure = line => context.measureText(line).width / 100;
+    let best = {size: 0, lines: [], family};
+    for (let rows = 1; rows <= Math.min(3, chars.length); rows++) {
+      const lines = [];
+      let start = 0;
+      for (let row = 1; row < rows; row++) {
+        const target = measure(chars.slice(start).join("")) / (rows - row + 1);
+        let cut = start + 1;
+        let lowestCost = Infinity;
+        for (let i = cut; i <= chars.length - (rows - row); i++) {
+          const part = chars.slice(start, i).join("").trim();
+          if (!part) continue;
+          const midWord = chars[i - 1] !== " " && chars[i] !== " ";
+          const cost = Math.abs(measure(part) - target) + (midWord ? 1.4 : 0);
+          if (cost < lowestCost) { cut = i; lowestCost = cost; }
+        }
+        lines.push(chars.slice(start, cut).join("").trim());
+        start = cut;
+      }
+      lines.push(chars.slice(start).join("").trim());
+      const widest = Math.max(...lines.map(measure), 1);
+      const size = Math.min(width * .35, height / (rows * 1.08), width / widest);
+      if (size > best.size * 1.04) best = {size, lines, family};
+    }
+    return best;
+  },
+
+  write(context, text, x, y, width, height = width * .52) {
     if (!text) return;
-    const chars = Array.from(text);
-    const cut = Math.ceil(chars.length / 2);
-    const lines = chars.length <= 6 ? [text] : [chars.slice(0, cut).join("").trim(), chars.slice(cut).join("").trim()];
     context.save();
+    const {lines, size, family} = this.layout(context, text, width, height);
+    context.font = '700 ' + size + 'px ' + family;
     context.textAlign = "center";
     context.textBaseline = "middle";
     context.fillStyle = "#462e26";
-    const font = size => '650 ' + size + 'px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
-    const maxSize = width * (lines.length === 1 ? .245 : .185);
-    context.font = font(maxSize);
-    const longest = Math.max(...lines.map(line => context.measureText(line).width), 1);
-    const size = maxSize * Math.min(1, width / longest);
-    context.font = font(size);
-    lines.forEach((line, i) => context.fillText(line, x, y + (i - (lines.length - 1) / 2) * size * 1.12, width));
+    lines.forEach((line, i) => {
+      context.fillText(line, x, y + (i - (lines.length - 1) / 2) * size * 1.08, width);
+    });
     context.restore();
   }
 };

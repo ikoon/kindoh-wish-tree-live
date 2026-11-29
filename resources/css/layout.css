@@ -128,7 +128,6 @@
   --y: 991;
   --w: 258;
   --h: 165;
-  --type-size: 46;
 }
 
 .share-tree-title {
@@ -136,7 +135,6 @@
   --y: 832;
   --w: 64;
   --h: 39;
-  --type-size: 10;
 }
 
 #save-ornament {
@@ -164,7 +162,6 @@
   --y: 982;
   --w: 165;
   --h: 106;
-  --type-size: 29;
 }
 
 #wish-complete-panel [data-scroll-target="wish-tree"] {
