@@ -166,10 +166,30 @@ function updateCount() {
 
 wishMessage.addEventListener("input", updateCount);
 
-form.querySelectorAll("input[type=tel]").forEach((input) => {
-  input.addEventListener("input", () => {
-    const digits = input.value.replace(/\D/g, "");
-    if (digits !== input.value) input.value = digits;
+const phoneFields = Array.from(form.querySelectorAll("input[type=tel]"));
+phoneFields.forEach((field, index) => {
+  field.addEventListener("input", (event) => {
+    const digits = field.value.replace(/\D/g, "");
+    if (field.value !== digits) field.value = digits;
+    if (event.isComposing || event.inputType?.startsWith("delete")) return;
+    if (digits.length === field.maxLength && field.selectionStart === digits.length) {
+      const next = phoneFields[index + 1] || titleInput;
+      next.focus();
+      if (next !== titleInput) next.select();
+    }
+  });
+
+  // 하이픈이 있는 전체 번호도 maxlength에 잘리기 전에 세 칸으로 나눕니다.
+  field.addEventListener("paste", (event) => {
+    const number = event.clipboardData?.getData("text").replace(/[\s()-]/g, "");
+    if (!/^\d{11}$/.test(number)) return;
+    event.preventDefault();
+    let start = 0;
+    for (const part of phoneFields) {
+      part.value = number.slice(start, start + part.maxLength);
+      start += part.maxLength;
+    }
+    titleInput.focus();
   });
 });
 
