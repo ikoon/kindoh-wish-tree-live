@@ -467,10 +467,11 @@ html:has(.wish-dialog[open]) {
 .tree-action:disabled{opacity:.45}
 .ornament-downloads{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
 .ornament-downloads .ornament-preview-save{min-width:0}
-.video-save{cursor:pointer;text-align:center;text-decoration:none}
-.share-video-save{position:absolute;top:4.4%;right:8.5%;display:grid;place-items:center;min-height:40px;padding:0 .9em;border-radius:999px;background:#870d16;color:#fff8e8;font-size:clamp(12px,3.4cqw,22px);font-weight:700}
+.video-save{font-family:inherit;cursor:pointer;text-align:center;text-decoration:none}
+.share-video-save{border:0;position:absolute;top:4.4%;right:8.5%;display:grid;place-items:center;min-height:40px;padding:0 .9em;border-radius:999px;background:#870d16;color:#fff8e8;font-size:clamp(12px,3.4cqw,22px);font-weight:700}
 .video-save:focus-visible{outline:3px solid #9a6534;outline-offset:3px}
-.video-save[aria-disabled="true"]{cursor:progress}
+.video-save:disabled{cursor:not-allowed;opacity:.55}
+.video-save[aria-busy="true"]{cursor:progress}
 
 /* 소원 등록 완료 팝업의 눈꽃 영상 */
 .wish-loading {

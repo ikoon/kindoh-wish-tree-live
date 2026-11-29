@@ -388,15 +388,13 @@ let videoExport;
 
 function resetVideoExport() {
   if (!videoExport) return;
-  const {controller, link, url} = videoExport;
+  const {controller, button, url} = videoExport;
   videoExport = null;
   controller.abort();
   if (url) URL.revokeObjectURL(url);
-  link.removeAttribute("href");
-  link.removeAttribute("download");
-  link.removeAttribute("aria-disabled");
-  link.setAttribute("role", "button");
-  link.textContent = "눈송이 영상 저장";
+  button.disabled = false;
+  button.removeAttribute("aria-busy");
+  button.textContent = "눈송이 영상 저장";
 }
 
 async function recordOrnament(kind, title, signal) {
@@ -465,23 +463,16 @@ async function recordOrnament(kind, title, signal) {
   }
 }
 
-for (const link of document.querySelectorAll("[data-save-video]")) {
-  link.addEventListener("keydown", e => {
-    if (e.key === " " || (e.key === "Enter" && !link.hasAttribute("href"))) {
-      e.preventDefault();
-      link.click();
-    }
-  });
-  link.addEventListener("click", async e => {
-    if (link.hasAttribute("href")) return;
-    e.preventDefault();
+for (const button of document.querySelectorAll("[data-save-video]")) {
+  button.addEventListener("click", async () => {
     if (videoExport) return;
     const wish = activePanel === sharePanel ? {kind: "globe", title: submittedTitle} : previewWish;
     if (!wish?.title) return;
     const controller = new AbortController();
-    const job = videoExport = {link, controller};
-    link.setAttribute("aria-disabled", "true");
-    link.textContent = "영상 만드는 중…";
+    const job = videoExport = {button, controller};
+    button.disabled = true;
+    button.setAttribute("aria-busy", "true");
+    button.textContent = "영상 만드는 중…";
     const status = activePanel === sharePanel ? downloadStatus : ornamentStatus;
     status.classList.add("sr-only");
     status.textContent = "눈송이 영상을 만들고 있어요.";
@@ -489,13 +480,15 @@ for (const link of document.querySelectorAll("[data-save-video]")) {
       const file = await recordOrnament(wish.kind, wish.title, controller.signal);
       if (videoExport !== job) return;
       job.url = URL.createObjectURL(file);
-      link.href = job.url;
-      link.download = "킨도_소원_오너먼트." + (file.type === "video/mp4" ? "mp4" : "webm");
-      link.removeAttribute("role");
-      link.removeAttribute("aria-disabled");
-      link.textContent = "영상 다시 받기";
-      status.textContent = "영상이 준비됐어요. 다시 받기를 눌러 저장할 수 있어요.";
-      link.click();
+      const downloadLink = document.createElement("a");
+      downloadLink.href = job.url;
+      downloadLink.download = "킨도_소원_오너먼트." + (file.type === "video/mp4" ? "mp4" : "webm");
+      dialog.append(downloadLink);
+      downloadLink.click();
+      downloadLink.remove();
+      button.removeAttribute("aria-busy");
+      button.textContent = "영상 다시 받기";
+      status.textContent = "눈송이 영상 다운로드를 시작했어요.";
     } catch {
       if (videoExport !== job) return;
       resetVideoExport();
