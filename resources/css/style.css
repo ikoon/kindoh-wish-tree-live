@@ -284,7 +284,8 @@ html:has(.wish-dialog[open]) {
   color: inherit;
   padding: 0 calc(71 * 100cqw / 1440);
   font: inherit;
-  font-size: calc(39 * 100cqw / 1440);
+  /* 작은 화면에서도 입력할 때 iOS가 자동 확대하지 않도록 합니다. */
+  font-size: max(16px, calc(39 * 100cqw / 1440));
 }
 
 .art-input::placeholder {
