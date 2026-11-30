@@ -600,11 +600,11 @@ document.addEventListener("visibilitychange", () => {
 
 
 async function createOrnamentPng(kind, title = "") {
-  const [ornament, sprite] = await Promise.all([loadArt(ornamentArtwork[kind]), loadArt(wishSnowArt.src), wishCards.fontReady]);
+  const [ornament] = await Promise.all([loadArt(ornamentArtwork[kind]), wishCards.fontReady]);
   const canvas = document.createElement("canvas");
   canvas.width = ornament.naturalWidth;
   canvas.height = ornament.naturalHeight;
-  drawComposition(canvas, ornament, title, sprite, wishSnowArt.still);
+  drawComposition(canvas, ornament, title);
   const file = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
   if (!file) throw new Error("Unable to create the ornament image.");
   return file;
