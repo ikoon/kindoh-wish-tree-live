@@ -204,4 +204,7 @@ Basis Universal transcoder — distributed under the Apache License, Version 2.0
 
    END OF TERMS AND CONDITIONS
 
-   
+
+Cafe24 Shiningstar v2.0
+Copyright (c) 2019 by Cafe24. All rights reserved.
+https://fonts.cafe24.com

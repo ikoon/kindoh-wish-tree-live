@@ -327,7 +327,7 @@ html:has(.wish-dialog[open]) {
   word-break: keep-all;
   overflow-wrap: anywhere;
   white-space: pre;
-  font: 700 calc(var(--w) * var(--title-ratio, .22) * 100cqw / 1440) / 1.08 "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  font: 400 calc(var(--w) * var(--title-ratio, .22) * 100cqw / 1440) / 1.08 "Cafe24 Shiningstar", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   color: #3a291c;
   pointer-events: none;
 }
@@ -455,8 +455,9 @@ html:has(.wish-dialog[open]) {
   width: 76%;
   transform: translateY(-50%) scale(var(--card-scale));
   color: #42291d;
-  font-size: clamp(14px, 4.1cqw, 44px);
-  font-weight: 700;
+  font-size: clamp(18px, 5.1cqw, 56px);
+  font-family: "Cafe24 Shiningstar", sans-serif;
+  font-weight: 400;
   line-height: 1.12;
   text-align: center;
   text-wrap: balance;

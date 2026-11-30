@@ -95,11 +95,23 @@
   --h: 349;
 }
 
-#wish-count {
+#wish-count, #wish-title-count {
   --x: 1016;
   --y: 908;
   --w: 280;
   --h: 72;
+}
+
+#wish-title-count { --y: 632; }
+.wish-name-label {
+  --x: 136; --y: 344; --w: 132; --h: 83;
+  display: flex; align-items: center; padding-left: .12em;
+  background: url("../images/name-background.webp") center / 100% 100%;
+  font-size: calc(60 * 100cqw / 1440); font-weight: 700; color: #2d1915;
+}
+.form-decoration {
+  --x: 1110; --y: 1384; --w: 220; --h: 350;
+  object-fit: contain; pointer-events: none;
 }
 
 #submit-wish {
@@ -120,6 +132,24 @@
   --y: 393;
   --w: 535;
   --h: 865;
+  pointer-events: none;
+}
+
+.share-paper {
+  --x: 142; --y: 380; --w: 554; --h: 894;
+  background: url("../images/share-paper.webp") center / 100% 100%;
+}
+.share-branches {
+  --x: 970; --y: 716; --w: 116; --h: 182;
+  background: url("../images/share-branches.webp") center / 100% 100%;
+}
+.share-tree-ornament {
+  --x: 978; --y: 726; --w: 100; --h: 161;
+}
+.completion-ornament {
+  --x: 591; --y: 689; --w: 272; --h: 441;
+}
+.share-tree-ornament, .completion-ornament, .share-paper, .share-branches {
   pointer-events: none;
 }
 
@@ -184,7 +214,6 @@
   --y: 673;
   --w: 304;
   --h: 473;
-  display: none;
   pointer-events: none;
 }
 
@@ -230,8 +259,7 @@
   #wish-complete-panel:not([hidden]) {
     animation: completion-art-appear 1s ease-out;
   }
-  #wish-complete-panel:not([hidden]) .completion-branches {
-    display: block;
+  #wish-complete-panel:not([hidden]) .completion-ornament {
     animation: completion-ornament-reveal 2.4s cubic-bezier(.25, .5, .4, 1) both;
   }
   #wish-complete-panel:not([hidden]) [data-wish-title] {
@@ -259,6 +287,6 @@
 }
 
 @keyframes completion-ornament-reveal {
-  from { opacity: 1; }
-  to { opacity: 0; }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }

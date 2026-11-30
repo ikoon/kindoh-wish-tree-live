@@ -25,6 +25,9 @@ const sessionWishes = [];
 
 let activePanel = formPanel;
 let submittedTitle = "";
+let draftKind;
+let latestCreatedWishId;
+try { latestCreatedWishId = sessionStorage.getItem("kindoh-latest-wish-id"); } catch { /* 현재 페이지에서만 표시 */ }
 let previewRequest = 0;
 let previewDownloadUrl = "";
 
@@ -88,7 +91,7 @@ function refreshOrnamentGallery(resetScroll = false) {
   const saved = readWishes();
   const openCards = Math.max(0, sampleWishes.length - saved.length);
   const registered = [...saved, ...sampleWishes.slice(0, openCards)];
-  window.kindohTreeWishes = registered.map(({id, title, kind}) => ({id, title, kind}));
+  window.kindohTreeWishes = registered.map(({id, title, kind}) => ({id, title, kind, highlight: Boolean(id && id === latestCreatedWishId)}));
   drawPosterTitles();
   window.dispatchEvent(new CustomEvent("kindoh-tree-wishes", {detail: window.kindohTreeWishes}));
 
@@ -138,12 +141,12 @@ function hasParticipated(key) {
 // 서버 연동 · 실제 등록 API에서 정규화된 번호의 중복 확인과 저장을 한 번에 처리하세요.
 // 제출부에서 이름과 번호를 API로 전달하고, 중복 응답(예: HTTP 409)은 false로,
 // 등록 성공은 true로 반환하세요. 공개 소원 목록에는 연락처를 포함하지 않습니다.
-function addWish(key, title, message) {
+function addWish(key, title, message, kind) {
   if (hasParticipated(key)) return false;
   const wish = {
     id: crypto.randomUUID(),
     createdAt: performance.timeOrigin + performance.now(),
-    kind: "globe",
+    kind,
     title,
     message
   };
@@ -153,6 +156,8 @@ function addWish(key, title, message) {
   } catch {
     sessionWishes.push({...wish, localKey: key});
   }
+  latestCreatedWishId = wish.id;
+  try { sessionStorage.setItem("kindoh-latest-wish-id", wish.id); } catch { /* 현재 페이지에서만 표시 */ }
   refreshOrnamentGallery(true);
   return true;
 }
@@ -164,6 +169,12 @@ window.addEventListener("storage", ({ key }) => {
 });
 
 document.querySelector("#open-wish-form").addEventListener("click", () => {
+  const choices = Object.keys(ornamentArtwork).filter(kind => kind !== draftKind);
+  draftKind = choices[Math.floor(Math.random() * choices.length)];
+  for (const image of dialog.querySelectorAll("[data-draft-art]")) {
+    image.src = "resources/images/wish-" + draftKind + ".webp";
+  }
+  updateCount();
   dialog.showModal();
   showPanel(formPanel);
 });
@@ -187,9 +198,11 @@ dialog.addEventListener("close", () => {
 });
 
 function updateCount() {
+  document.querySelector("#wish-title-count").value = titleInput.value.length + "/15자";
   wishCount.value = wishMessage.value.length + "/99자";
 }
 
+titleInput.addEventListener("input", updateCount);
 wishMessage.addEventListener("input", updateCount);
 
 const phoneFields = Array.from(form.querySelectorAll("input[type=tel]"));
@@ -262,6 +275,7 @@ function validateWishForm() {
 form.addEventListener("submit", async event => {
   event.preventDefault();
   if (activePanel !== formPanel || notice.open || !validateWishForm()) return;
+  const kind = draftKind;
   const phone = phoneFields.map(field => field.value).join("");
   const title = titleInput.value.trim();
   const message = wishMessage.value.trim();
@@ -281,10 +295,10 @@ form.addEventListener("submit", async event => {
       return;
     }
     // 먼저 합성한 PNG를 공유 화면에서 그대로 내려받습니다.
-    const [file] = await Promise.all([createOrnamentPng("globe", title),
+    const [file] = await Promise.all([createOrnamentPng(kind, title),
       new Promise(resolve => setTimeout(resolve, 750))]);
     if (!stillOpen()) return;
-    const register = () => stillOpen() && addWish(key, title, message);
+    const register = () => stillOpen() && addWish(key, title, message, kind);
     const saved = navigator.locks ? await navigator.locks.request(key, register) : register();
     if (!stillOpen()) return;
     if (!saved) {
@@ -302,7 +316,13 @@ form.addEventListener("submit", async event => {
     updateCount();
     for (const image of completePanel.querySelectorAll("img[loading=lazy]")) image.loading = "eager";
     showPanel(sharePanel);
-    playSnow(document.querySelector("#share-snow"));
+    const shareCanvas = document.querySelector("#share-snow");
+    const original = await loadArt(ornamentArtwork[kind]);
+    if (dialog.open && activePanel === sharePanel) {
+      shareCanvas.width = original.naturalWidth;
+      shareCanvas.height = original.naturalHeight;
+      playSnow(shareCanvas, original);
+    }
   } catch {
     if (stillOpen()) restoreForm("소원을 등록하지 못했어요. 다시 시도해 주세요.", document.querySelector("#submit-wish"));
   }
@@ -491,7 +511,7 @@ async function recordOrnament(kind, title, signal) {
 for (const button of document.querySelectorAll("[data-save-video]:not([hidden])")) {
   button.addEventListener("click", async () => {
     if (videoExport) return;
-    const wish = activePanel === sharePanel ? {kind: "globe", title: submittedTitle} : previewWish;
+    const wish = activePanel === sharePanel ? {kind: draftKind, title: submittedTitle} : previewWish;
     if (!wish?.title) return;
     const controller = new AbortController();
     const job = videoExport = {button, controller};
@@ -529,7 +549,7 @@ document.addEventListener("visibilitychange", () => {
 
 
 async function createOrnamentPng(kind, title = "") {
-  const [ornament, sprite] = await Promise.all([loadArt(ornamentArtwork[kind]), loadArt(wishSnowArt.src)]);
+  const [ornament, sprite] = await Promise.all([loadArt(ornamentArtwork[kind]), loadArt(wishSnowArt.src), wishCards.fontReady]);
   const canvas = document.createElement("canvas");
   canvas.width = ornament.naturalWidth;
   canvas.height = ornament.naturalHeight;
@@ -567,7 +587,7 @@ async function openOrnamentPreview(wish) {
   showPanel(ornamentPanel);
 
   try {
-    const original = await loadArt(ornamentArtwork[wish.kind]);
+    const [original] = await Promise.all([loadArt(ornamentArtwork[wish.kind]), wishCards.fontReady]);
     if (request !== previewRequest || !dialog.open || activePanel !== ornamentPanel) return;
     ornamentImage.width = original.naturalWidth;
     ornamentImage.height = original.naturalHeight;
@@ -614,3 +634,4 @@ function drawPosterTitles() {
   }
 }
 refreshOrnamentGallery();
+wishCards.fontReady.then(drawPosterTitles);
