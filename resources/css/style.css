@@ -444,32 +444,6 @@ html:has(.wish-dialog[open]) {
   z-index: 2;
   pointer-events: none;
 }
-/* 등록 직후 잠시 표시되는 제목은 카드의 실제 투영 좌표를 따라갑니다. */
-#my-tree-wish {
-  position: absolute;
-  z-index: 3;
-  transform: translate(-50%, calc(-100% - 8px));
-  width: max-content;
-  max-width: 88%;
-  padding: .35em .75em;
-  border: 1px solid #dfb977;
-  border-radius: .65em;
-  background: #39251cef;
-  color: #fff8e7;
-  font-size: clamp(15px, 2vw, 22px);
-  line-height: 1.35;
-  text-align: center;
-  overflow-wrap: anywhere;
-  pointer-events: none;
-}
-#my-tree-wish::after {
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  height: 8px;
-  border-left: 1px solid #dfb977;
-  content: "";
-}
 #wish-tree-canvas{pointer-events:auto;touch-action:pan-y pinch-zoom}
 #wish-tree:not([data-turned]) .tree-angle-guide{visibility:visible}
 .tree-action{pointer-events:auto;color:inherit;background:transparent;border:1px solid #9ba8b6;border-radius:.4em;padding:.22em .48em;font:inherit}

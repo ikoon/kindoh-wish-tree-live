@@ -28,8 +28,6 @@ let submittedTitle = "";
 let draftKind;
 let latestCreatedWishId;
 let showTreeAfterClose = false;
-const myTreeWish = document.querySelector("#my-tree-wish");
-let wishLabelTimer;
 try { latestCreatedWishId = sessionStorage.getItem("kindoh-latest-wish-id"); } catch { /* 현재 페이지에서만 표시 */ }
 let previewRequest = 0;
 let previewDownloadUrl = "";
@@ -196,8 +194,6 @@ function drawOrnamentKind() {
 }
 
 document.querySelector("#open-wish-form").addEventListener("click", () => {
-  clearTimeout(wishLabelTimer);
-  myTreeWish.hidden = true;
   draftKind = drawOrnamentKind();
   for (const image of dialog.querySelectorAll("[data-draft-art]")) {
     image.src = "resources/images/wish-" + draftKind + ".webp";
@@ -403,18 +399,12 @@ function revealRegisteredWish() {
   if (!wish) return;
   const assignment = wishCards.assign(treePosterCards, wishes);
   const slot = treePosterCards.find(card => card.matrix && assignment.get(card)?.id === wish.id);
-  clearTimeout(wishLabelTimer);
-  myTreeWish.textContent = wish.title;
-  myTreeWish.hidden = false;
-  myTreeWish.style.visibility = "";
-  myTreeWish.style.left = (slot ? slot.matrix[4] / 1101 * 100 : 50) + "%";
-  myTreeWish.style.top = (slot ? slot.matrix[5] / 1668 * 100 : 50) + "%";
   window.dispatchEvent(new Event("kindoh-focus-own-wish"));
   document.querySelector("#wish-tree-canvas").focus({preventScroll: true});
   const bounds = tree.getBoundingClientRect();
-  const anchor = bounds.height <= innerHeight ? bounds.top + bounds.height / 2 : myTreeWish.getBoundingClientRect().bottom;
+  const cardY = slot ? slot.matrix[5] / 1668 : 0.5;
+  const anchor = bounds.top + bounds.height * (bounds.height <= innerHeight ? 0.5 : cardY);
   window.scrollBy({top: anchor - innerHeight / 2, behavior: "instant"});
-  wishLabelTimer = setTimeout(() => { myTreeWish.hidden = true; }, 8000);
 }
 
 const decodedArt = new Map();
