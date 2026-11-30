@@ -502,3 +502,37 @@ html:has(.wish-dialog[open]) {
   0%, 100% { opacity: 0; }
   14%, 43% { opacity: .92; }
 }
+
+/* 작성 오류와 다운로드 확인에 공통으로 사용하는 알림 팝업 */
+.wish-notice {
+  width: min(340px, calc(100% - 40px));
+  padding: 26px 22px 20px;
+  border: 1px solid #dfc79d;
+  border-radius: 16px;
+  color: #38271e;
+  background: #fff9f0;
+  text-align: center;
+}
+.wish-notice::backdrop { background: rgb(15 10 9 / 50%); }
+.wish-notice p { margin: 0 0 20px; font-size: 17px; font-weight: 600; line-height: 1.5; word-break: keep-all; }
+.wish-notice button, .wish-notice a {
+  display: inline-block;
+  min-width: 84px;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 24px;
+  background: #881b20;
+  color: #fff8ed;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.wish-notice a[hidden] { display: none; }
+#wish-compose-panel { padding: 52px 16px 42px; text-align: center; background: #fff8ec; }
+#wish-compose-panel h2 { margin: 16px 0 0; font-size: clamp(18px, 4cqw, 25px); }
+#wish-compose-panel img { width: 68px; height: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  #wish-compose-panel img { animation: compose-glow 1.4s ease-in-out infinite alternate; }
+}
+@keyframes compose-glow { to { opacity: .6; } }

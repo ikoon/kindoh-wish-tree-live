@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#020921">
   <title>꿈꾸는 소원트리 | 킨도 베베가드 나이트</title>
   <meta name="description" content="킨도 베베가드 나이트와 함께 우리 가족의 소원을 남기고 크리스마스 소원트리를 완성해 보세요.">
-  <link rel="stylesheet" href="resources/css/style.css?v=48af5282ea">
+  <link rel="stylesheet" href="resources/css/style.css?v=158b2f4871">
   <link rel="stylesheet" href="resources/css/layout.css?v=b2268a3ad0">
   <script src="resources/js/ornament-carousel.js?v=c2682b0b83" defer></script>
   <script src="resources/js/ornament-art.js?v=e3d77bb743" defer></script>
@@ -14,7 +14,7 @@
   <script src="resources/js/wish-snow-art.js?v=8ddbf6af53" defer></script>
   <script src="resources/js/sample-wishes.js?v=7385c7e50e" defer></script>
   <script src="resources/js/tree-poster-layout.js?v=7f25da81a2" defer></script>
-  <script src="resources/js/main.js?v=0d4e510a9d" defer></script>
+  <script src="resources/js/main.js?v=b8a700411d" defer></script>
   <script src="resources/js/fir-rebuilt-art.js?v=8446c1eec1" defer></script>
   <script src="resources/js/fir-rebuilt.js?v=10603e6f20" defer></script>
 </head>
@@ -94,8 +94,8 @@
     <section id="wish-form-panel" class="popup-panel artboard" aria-labelledby="wish-form-heading">
       <h2 id="wish-form-heading" class="sr-only" tabindex="-1">나의 오너먼트 만들기</h2>
       <img class="artwork" src="resources/images/wish-form.webp" width="1440" height="1771" loading="lazy" alt="">
-      <form id="wish-form" method="dialog" autocomplete="off">
-        <input class="art-input" id="wish-name" name="fullName" type="text" required maxlength="40" aria-label="성함"
+      <form id="wish-form" novalidate method="dialog" autocomplete="off">
+        <input class="art-input" id="wish-name" name="fullName" type="text" required maxlength="10" aria-label="이름, 최대 10자"
           placeholder="성함을 입력해 주세요.">
         <input class="art-input phone" name="phonePrefix" type="tel" inputmode="numeric" required maxlength="3"
           pattern="[0-9]{3}" aria-label="연락처 첫 세 자리" placeholder="010">
@@ -112,6 +112,11 @@
           <span class="sr-only">소원 등록하기</span>
         </button>
       </form>
+    </section>
+
+    <section id="wish-compose-panel" class="popup-panel" hidden>
+      <img src="resources/images/wish-globe.webp" alt="">
+      <h2 id="wish-compose-heading" tabindex="-1">오너먼트 이미지를 만드는 중…</h2>
     </section>
 
     <section id="wish-share-panel" class="popup-panel artboard" aria-labelledby="wish-share-heading" hidden>
@@ -167,6 +172,11 @@
         </div>
       </div>
     </section>
+  </dialog>
+  <dialog id="wish-notice" class="wish-notice" aria-labelledby="wish-notice-text">
+    <p id="wish-notice-text"></p>
+    <a id="wish-png-download" download="kindoh-wish-ornament.png" hidden>PNG 다운로드</a>
+    <button type="button" id="wish-notice-close">확인</button>
   </dialog>
 </body>
 </html>

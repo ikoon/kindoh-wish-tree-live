@@ -1,5 +1,6 @@
 const dialog = document.querySelector("#wish-dialog");
 const form = document.querySelector("#wish-form");
+const composePanel = document.querySelector("#wish-compose-panel");
 const sharePanel = document.querySelector("#wish-share-panel");
 const loadingSnow = document.querySelector("#wish-loading-snow");
 const completePanel = document.querySelector("#wish-complete-panel");
@@ -27,7 +28,16 @@ let submittedTitle = "";
 let previewRequest = 0;
 let previewDownloadUrl = "";
 
+let panelVersion = 0;
+function releaseShareDownload() {
+  const url = pngDownload.getAttribute("href");
+  if (url) URL.revokeObjectURL(url);
+  pngDownload.removeAttribute("href");
+}
+
 function showPanel(panel) {
+  panelVersion++;
+  if (activePanel === sharePanel) releaseShareDownload();
   stopCompletionSnow();
   resetVideoExport();
   stopSnow();
@@ -113,10 +123,23 @@ function refreshOrnamentGallery(resetScroll = false) {
   focusedButton?.focus({ preventScroll: true });
 }
 
-// 서버 연동 · 소원 등록
-// 로컬 저장 부분을 등록 API 호출로 교체합니다(예: POST /api/wishes, 전송값 { title, message, kind }).
-// 서버가 id와 createdAt을 정합니다. 저장 성공 후 목록을 갱신하고, 저장 실패는 제출 처리부로 전달하세요.
-function addWish(title, message) {
+// 개발 시연용 중복 확인. 원본 전화번호와 이름은 브라우저에 저장하지 않습니다.
+async function participationKey(phone) {
+  const data = new TextEncoder().encode("kindoh-winter-2026:" + phone);
+  const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", data));
+  return wishStoragePrefix + "entry-" + Array.from(hash, byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function hasParticipated(key) {
+  if (sessionWishes.some(wish => wish.localKey === key)) return true;
+  try { return localStorage.getItem(key) !== null; } catch { return false; }
+}
+
+// 서버 연동 · 실제 등록 API에서 정규화된 번호의 중복 확인과 저장을 한 번에 처리하세요.
+// 제출부에서 이름과 번호를 API로 전달하고, 중복 응답(예: HTTP 409)은 false로,
+// 등록 성공은 true로 반환하세요. 공개 소원 목록에는 연락처를 포함하지 않습니다.
+function addWish(key, title, message) {
+  if (hasParticipated(key)) return false;
   const wish = {
     id: crypto.randomUUID(),
     createdAt: performance.timeOrigin + performance.now(),
@@ -126,11 +149,12 @@ function addWish(title, message) {
   };
 
   try {
-    localStorage.setItem(wishStoragePrefix + wish.id, JSON.stringify(wish));
+    localStorage.setItem(key, JSON.stringify(wish));
   } catch {
-    sessionWishes.push(wish);
+    sessionWishes.push({...wish, localKey: key});
   }
   refreshOrnamentGallery(true);
+  return true;
 }
 
 // 현재 다른 탭의 로컬 변경을 감지하는 곳입니다. 다른 방문자의 서버 등록까지 즉시 표시하려면
@@ -152,6 +176,9 @@ dialog.addEventListener("click", (event) => {
 
 dialog.addEventListener("close", () => {
   if (!dialog.open) {
+    panelVersion++;
+    if (notice.open) notice.close();
+    releaseShareDownload();
     stopCompletionSnow();
     resetVideoExport();
     stopSnow();
@@ -192,39 +219,93 @@ phoneFields.forEach((field, index) => {
   });
 });
 
-form.addEventListener("input", (event) => {
-  event.target.setCustomValidity("");
+const notice = document.querySelector("#wish-notice");
+const noticeText = document.querySelector("#wish-notice-text");
+const noticeClose = document.querySelector("#wish-notice-close");
+const pngDownload = document.querySelector("#wish-png-download");
+let returnFocus;
+
+function showNotice(message, field, download = false) {
+  returnFocus = field;
+  noticeText.textContent = message;
+  pngDownload.hidden = !download;
+  noticeClose.textContent = download ? "닫기" : "확인";
+  notice.showModal();
+  (download ? pngDownload : noticeClose).focus();
+}
+
+noticeClose.addEventListener("click", () => notice.close());
+pngDownload.addEventListener("click", () => notice.close());
+notice.addEventListener("close", () => {
+  if (dialog.open) returnFocus?.focus();
 });
 
-form.addEventListener("submit", (event) => {
-  event.preventDefault();
-
-  for (const field of [nameInput, titleInput, wishMessage]) {
-    if (!field.value.trim()) {
-      field.setCustomValidity("내용을 입력해 주세요.");
-      field.reportValidity();
-      return;
+function validateWishForm() {
+  for (const [field, label] of [[nameInput, "이름"], ...phoneFields.map(f => [f, "연락처"]),
+    [titleInput, "소원 타이틀"], [wishMessage, "소원 내용"]]) {
+    let message;
+    if (field.type === "tel" && !field.validity.valid) {
+      message = "연락처를 3자리, 4자리, 4자리로 입력해 주세요.";
+    } else if (!field.value.trim()) {
+      message = label + "을 입력해 주세요.";
+    } else if (field.value.length > field.maxLength) {
+      message = label + "은 " + field.maxLength + "자까지 입력할 수 있어요.";
+    }
+    if (message) {
+      showNotice(message, field);
+      return false;
     }
   }
+  return true;
+}
 
-  submittedTitle = titleInput.value.trim();
-  // 서버 연동 · 제출 완료 처리
-  // submit 콜백을 async로 바꾸고 등록 결과를 기다리세요. 저장에 성공한 뒤에만 아래 폼 초기화와 화면 전환을 실행합니다.
-  // 저장 실패 시 입력값을 유지해 재시도할 수 있게 하고, 요청 중에는 중복 제출을 막으세요.
-  addWish(submittedTitle, wishMessage.value.trim());
-  const titleLayout = wishCards.layout(document.createElement("canvas").getContext("2d"), submittedTitle, 254, 148);
-  for (const label of dialog.querySelectorAll("[data-wish-title]")) {
-    label.textContent = titleLayout.lines.join("\n");
-    label.style.setProperty("--title-ratio", titleLayout.size / 254);
+form.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (activePanel !== formPanel || notice.open || !validateWishForm()) return;
+  const phone = phoneFields.map(field => field.value).join("");
+  const title = titleInput.value.trim();
+  const message = wishMessage.value.trim();
+  showPanel(composePanel);
+  const id = panelVersion;
+  const stillOpen = () => dialog.open && activePanel === composePanel && panelVersion === id;
+  function restoreForm(text, field) {
+    showPanel(formPanel);
+    showNotice(text, field);
   }
 
-  form.reset();
-  updateCount();
-  downloadStatus.classList.add("sr-only");
-  downloadStatus.textContent = "";
-  for (const image of completePanel.querySelectorAll("img[loading=lazy]")) image.loading = "eager";
-  showPanel(sharePanel);
-  playSnow(document.querySelector("#share-snow"));
+  try {
+    const key = await participationKey(phone);
+    if (!stillOpen()) return;
+    if (hasParticipated(key)) {
+      restoreForm("이미 참여했습니다.", phoneFields[0]);
+      return;
+    }
+    // 먼저 합성한 PNG를 공유 화면에서 그대로 내려받습니다.
+    const [file] = await Promise.all([createOrnamentPng("globe", title),
+      new Promise(resolve => setTimeout(resolve, 750))]);
+    if (!stillOpen()) return;
+    const register = () => stillOpen() && addWish(key, title, message);
+    const saved = navigator.locks ? await navigator.locks.request(key, register) : register();
+    if (!stillOpen()) return;
+    if (!saved) {
+      restoreForm("이미 참여했습니다.", phoneFields[0]);
+      return;
+    }
+    submittedTitle = title;
+    pngDownload.href = URL.createObjectURL(file);
+    const titleLayout = wishCards.layout(document.createElement("canvas").getContext("2d"), title, 254, 148);
+    for (const label of dialog.querySelectorAll("[data-wish-title]")) {
+      label.textContent = titleLayout.lines.join("\n");
+      label.style.setProperty("--title-ratio", titleLayout.size / 254);
+    }
+    form.reset();
+    updateCount();
+    for (const image of completePanel.querySelectorAll("img[loading=lazy]")) image.loading = "eager";
+    showPanel(sharePanel);
+    playSnow(document.querySelector("#share-snow"));
+  } catch {
+    if (stillOpen()) restoreForm("소원을 등록하지 못했어요. 다시 시도해 주세요.", document.querySelector("#submit-wish"));
+  }
 });
 
 // 완료 팝업은 바로 열고, 눈꽃 영상만 트리 그림 위에서 한 번 재생합니다.
@@ -503,26 +584,9 @@ async function openOrnamentPreview(wish) {
   }
 }
 
-document.querySelector("#save-ornament").addEventListener("click", async () => {
-  const title = submittedTitle;
-  if (!title) return;
-  downloadStatus.classList.add("sr-only");
-  downloadStatus.textContent = "";
-
-  try {
-    const file = await createOrnamentPng("globe", title);
-    const url = URL.createObjectURL(file);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "kindoh-wish-ornament.png";
-    dialog.append(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 30000);
-    downloadStatus.textContent = "위시 오너먼트 이미지를 저장했습니다.";
-  } catch {
-    downloadStatus.classList.remove("sr-only");
-    downloadStatus.textContent = "이미지를 저장하지 못했습니다. 다시 시도해 주세요.";
+document.querySelector("#save-ornament").addEventListener("click", event => {
+  if (pngDownload.hasAttribute("href")) {
+    showNotice("위시 오너먼트 이미지를 저장할까요?", event.currentTarget, true);
   }
 });
 
