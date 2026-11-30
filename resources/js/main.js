@@ -653,7 +653,7 @@ document.querySelector("#save-ornament").addEventListener("click", event => {
 
 const posterLabelMask = new Image();
 posterLabelMask.addEventListener("load", drawPosterTitles, {once: true});
-posterLabelMask.src = "resources/images/tree-start-labels.webp";
+posterLabelMask.src = "resources/images/tree-start-labels.webp?v=e11e7a17c8";
 
 function drawPosterTitles() {
   const canvas = document.querySelector("#tree-front-ink");
