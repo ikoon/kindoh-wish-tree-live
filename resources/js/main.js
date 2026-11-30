@@ -613,6 +613,12 @@ function setPreviewDownload(url) {
   }
 }
 
+// 트리의 오너먼트/명패 클릭: ID로 원래 소원을 찾아 목록과 같은 상세 팝업에 표시합니다.
+window.addEventListener("kindoh-open-wish", event => {
+  const wish = [...readWishes(), ...sampleWishes].find(item => item.id === event.detail?.id);
+  if (wish && !dialog.open) openOrnamentPreview(wish);
+});
+
 async function openOrnamentPreview(wish) {
   previewWish = wish;
   const request = ++previewRequest;
