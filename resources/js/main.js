@@ -604,9 +604,9 @@ async function createTreeWishPng(kind, title) {
   context.fillRect(0, 0, canvas.width, canvas.height);
   context.drawImage(background, 0, 0);
   // 공유 팝업 오른쪽 전체 트리에서 보이는 위치에 내 장식과 제목을 합성합니다.
-  context.translate(324, 710);
-  context.drawImage(ornament, 0, 0, 216, 347);
-  context.scale(216 / 535, 347 / 865);
+  context.translate(355, 777);
+  context.drawImage(ornament, 0, 0, 173, 280);
+  context.scale(173 / 535, 280 / 865);
   wishCards.write(context, title, 266, 673, 254, 148);
   const file = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
   if (!file) throw new Error("트리 이미지 저장 실패");

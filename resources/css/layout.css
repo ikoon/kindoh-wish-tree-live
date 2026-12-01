@@ -147,7 +147,7 @@
   background: url("../images/share-branches.webp") center / 100% 100%;
 }
 .share-tree-ornament {
-  --x: 978; --y: 726; --w: 100; --h: 161;
+  --x: 992.37; --y: 757.12; --w: 80.23; --h: 129.85;
 }
 .completion-ornament {
   --x: 591; --y: 689; --w: 272; --h: 441;
@@ -164,10 +164,10 @@
 }
 
 .share-tree-title {
-  --x: 995;
-  --y: 832;
-  --w: 64;
-  --h: 39;
+  --x: 1013.23;
+  --y: 846.99;
+  --w: 38.09;
+  --h: 22.22;
 }
 
 #save-tree-wish, #save-ornament {
