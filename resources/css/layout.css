@@ -157,17 +157,17 @@
 }
 
 .share-ornament-title {
-  --x: 289;
-  --y: 991;
-  --w: 258;
-  --h: 165;
+  --x: 263.500;
+  --y: 1006.000;
+  --w: 310.000;
+  --h: 172.000;
 }
 
 .share-tree-title {
-  --x: 1013.23;
-  --y: 846.99;
-  --w: 38.09;
-  --h: 22.22;
+  --x: 1009.241;
+  --y: 849.141;
+  --w: 46.488;
+  --h: 25.820;
 }
 
 #save-tree-wish, #save-ornament {
@@ -185,10 +185,10 @@
 }
 
 #wish-complete-panel .globe-title {
-  --x: 642;
-  --y: 982;
-  --w: 165;
-  --h: 106;
+  --x: 648.196;
+  --y: 1001.524;
+  --w: 157.607;
+  --h: 87.690;
 }
 
 #wish-complete-panel [data-scroll-target="wish-tree"] {

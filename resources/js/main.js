@@ -33,9 +33,12 @@ let previewRequest = 0;
 let previewDownloadUrl = "";
 
 let panelVersion = 0;
+const shareDownloads = {tree: "", ornament: ""};
 function releaseShareDownload() {
-  const url = pngDownload.getAttribute("href");
-  if (url) URL.revokeObjectURL(url);
+  for (const kind of Object.keys(shareDownloads)) {
+    if (shareDownloads[kind]) URL.revokeObjectURL(shareDownloads[kind]);
+    shareDownloads[kind] = "";
+  }
   pngDownload.removeAttribute("href");
 }
 
@@ -334,15 +337,14 @@ form.addEventListener("submit", async event => {
       return;
     }
     showTreeAfterClose = true;
-    const saveTree = document.querySelector("#save-tree-wish");
-    if (saveTree.hasAttribute("href")) URL.revokeObjectURL(saveTree.href);
-    saveTree.href = URL.createObjectURL(treeFile);
+    releaseShareDownload();
+    shareDownloads.tree = URL.createObjectURL(treeFile);
+    shareDownloads.ornament = URL.createObjectURL(file);
     submittedTitle = title;
-    pngDownload.href = URL.createObjectURL(file);
-    const titleLayout = wishCards.layout(document.createElement("canvas").getContext("2d"), title, 254, 148);
+    const titleLayout = wishCards.layout(document.createElement("canvas").getContext("2d"), title, 310, 172);
     for (const label of dialog.querySelectorAll("[data-wish-title]")) {
       label.textContent = titleLayout.lines.join("\n");
-      label.style.setProperty("--title-ratio", titleLayout.size / 254);
+      label.style.setProperty("--title-ratio", titleLayout.size / 310);
     }
     form.reset();
     updateCount();
@@ -447,7 +449,7 @@ function drawComposition(canvas, ornament, title, sprite, frame) {
   if (title) {
     context.save();
     context.scale(canvas.width / 535, canvas.height / 865);
-    wishCards.write(context, title, 266, 673, 254, 148);
+    wishCards.write(context, title, 267.5, 699, 310, 172);
     context.restore();
   }
 }
@@ -600,14 +602,12 @@ async function createTreeWishPng(kind, title) {
   canvas.width = background.naturalWidth;
   canvas.height = background.naturalHeight;
   const context = canvas.getContext("2d");
-  context.fillStyle = "#f8efe8";
-  context.fillRect(0, 0, canvas.width, canvas.height);
   context.drawImage(background, 0, 0);
   // 공유 팝업 오른쪽 전체 트리에서 보이는 위치에 내 장식과 제목을 합성합니다.
   context.translate(355, 777);
   context.drawImage(ornament, 0, 0, 173, 280);
   context.scale(173 / 535, 280 / 865);
-  wishCards.write(context, title, 266, 673, 254, 148);
+  wishCards.write(context, title, 267.5, 699, 310, 172);
   const file = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
   if (!file) throw new Error("트리 이미지 저장 실패");
   return file;
@@ -675,10 +675,18 @@ async function openOrnamentPreview(wish) {
   }
 }
 
+function confirmImageDownload(event, kind, filename, message) {
+  if (!shareDownloads[kind]) return;
+  pngDownload.href = shareDownloads[kind];
+  pngDownload.download = filename;
+  showNotice(message, event.currentTarget, true);
+}
+
+document.querySelector("#save-tree-wish").addEventListener("click", event => {
+  confirmImageDownload(event, "tree", "꿈꾸는_소원트리.png", "소원 트리 이미지를 저장할까요?");
+});
 document.querySelector("#save-ornament").addEventListener("click", event => {
-  if (pngDownload.hasAttribute("href")) {
-    showNotice("위시 오너먼트 이미지를 저장할까요?", event.currentTarget, true);
-  }
+  confirmImageDownload(event, "ornament", "kindoh-wish-ornament.png", "위시 오너먼트 이미지를 저장할까요?");
 });
 
 const posterLabelMask = new Image();
