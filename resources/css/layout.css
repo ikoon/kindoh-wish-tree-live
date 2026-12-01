@@ -127,7 +127,7 @@
 /* 오너먼트 공유 */
 
 #wish-share-panel {
-  --art-height: 2608;
+  --art-height: 2792;
 }
 
 #share-snow {
@@ -170,18 +170,12 @@
   --h: 39;
 }
 
-#save-ornament {
-  --x: 186;
-  --y: 2303;
-  --w: 510;
-  --h: 160;
+#save-tree-wish, #save-ornament {
+  --x: 185; --y: 2286; --w: 510; --h: 158;
 }
-
+#save-ornament { --x: 746; }
 #show-wish-complete {
-  --x: 744;
-  --y: 2303;
-  --w: 510;
-  --h: 160;
+  --x: 185; --y: 2491; --w: 1071; --h: 158;
 }
 
 /* 등록 완료 */
@@ -296,10 +290,3 @@
 
 #purchase-button { --y: 4884; --h: 160; }
 #official-store { --x: 241; --y: 5115; --w: 956; --h: 160; }
-#wish-complete-panel .completion-action {
-  --x: 135; --y: 1486; --w: 564; --h: 166;
-  display: grid; place-items: center; box-sizing: border-box;
-  color: #fff5cf; background: #101c28; border: 2px solid #fff5cf;
-  text-decoration: none; font: 700 4.1cqw/1 system-ui, sans-serif;
-}
-#wish-complete-panel #save-tree-wish { --x: 741; }
