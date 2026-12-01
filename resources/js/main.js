@@ -341,10 +341,10 @@ form.addEventListener("submit", async event => {
     shareDownloads.tree = URL.createObjectURL(treeFile);
     shareDownloads.ornament = URL.createObjectURL(file);
     submittedTitle = title;
-    const titleLayout = wishCards.layout(document.createElement("canvas").getContext("2d"), title, 310, 172);
+    const titleLayout = wishCards.layout(document.createElement("canvas").getContext("2d"), title, 436, 218);
     for (const label of dialog.querySelectorAll("[data-wish-title]")) {
       label.textContent = titleLayout.lines.join("\n");
-      label.style.setProperty("--title-ratio", titleLayout.size / 310);
+      label.style.setProperty("--title-ratio", titleLayout.size / 436);
     }
     form.reset();
     updateCount();
@@ -449,7 +449,7 @@ function drawComposition(canvas, ornament, title, sprite, frame) {
   if (title) {
     context.save();
     context.scale(canvas.width / 535, canvas.height / 865);
-    wishCards.write(context, title, 267.5, 699, 310, 172);
+    wishCards.write(context, title, 267.5, 699, 436, 218);
     context.restore();
   }
 }
@@ -607,7 +607,7 @@ async function createTreeWishPng(kind, title) {
   context.translate(355, 777);
   context.drawImage(ornament, 0, 0, 173, 280);
   context.scale(173 / 535, 280 / 865);
-  wishCards.write(context, title, 267.5, 699, 310, 172);
+  wishCards.write(context, title, 267.5, 699, 436, 218);
   const file = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
   if (!file) throw new Error("트리 이미지 저장 실패");
   return file;
