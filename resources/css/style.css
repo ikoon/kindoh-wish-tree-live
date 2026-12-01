@@ -13,7 +13,7 @@ body {
 }
 
 .campaign {
-  width: 67%;
+  width: min(100%, 964.8px);
   margin-inline: auto;
 }
 
@@ -537,7 +537,3 @@ html:has(.wish-dialog[open]) {
   #wish-compose-panel img { animation: compose-glow 1.4s ease-in-out infinite alternate; }
 }
 @keyframes compose-glow { to { opacity: .6; } }
-
-@media (max-width: 767px) {
-  .campaign { width: 100%; }
-}
