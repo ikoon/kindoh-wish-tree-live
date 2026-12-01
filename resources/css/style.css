@@ -543,3 +543,15 @@ html:has(.wish-dialog[open]) {
   #wish-compose-panel img { animation: compose-glow 1.4s ease-in-out infinite alternate; }
 }
 @keyframes compose-glow { to { opacity: .6; } }
+
+:is(button, a, input, select, textarea, [tabindex]) {
+  -webkit-tap-highlight-color: transparent;
+}
+html.pointer-focus :is(button, a, input, select, textarea, [tabindex]):focus {
+  outline: none;
+  box-shadow: none;
+}
+html:not(.pointer-focus) .art-input:focus-visible {
+  outline: 2px solid #813d34;
+  outline-offset: 2px;
+}

@@ -714,3 +714,13 @@ function drawPosterTitles() {
 }
 refreshOrnamentGallery();
 wishCards.fontReady.then(drawPosterTitles);
+
+// 탭으로 팝업이 열리거나 다음 연락처 칸으로 이동해도 터치 포커스를 유지합니다.
+document.addEventListener("pointerdown", () => {
+  document.documentElement.classList.add("pointer-focus");
+}, true);
+document.addEventListener("keydown", event => {
+  if (event.key === "Tab" || event.key.startsWith("Arrow")) {
+    document.documentElement.classList.remove("pointer-focus");
+  }
+}, true);
