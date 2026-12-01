@@ -7,15 +7,16 @@
   <title>꿈꾸는 소원트리 | 킨도 베베가드 나이트</title>
   <meta name="description" content="킨도 베베가드 나이트와 함께 우리 가족의 소원을 남기고 크리스마스 소원트리를 완성해 보세요.">
   <link rel="stylesheet" href="resources/css/ornament-font.css?v=61bd899fe0">
-  <link rel="stylesheet" href="resources/css/style.css?v=bf8cc1bebe">
-  <link rel="stylesheet" href="resources/css/layout.css?v=ad27b2563c">
+  <link rel="stylesheet" href="resources/css/style.css?v=37667eef83">
+  <link rel="stylesheet" href="resources/css/layout.css?v=3aab1a6f95">
   <script src="resources/js/ornament-carousel.js?v=c2682b0b83" defer></script>
   <script src="resources/js/ornament-art.js?v=e3d77bb743" defer></script>
   <script src="resources/js/wish-card.js?v=06810ade83" defer></script>
   <script src="resources/js/wish-snow-art.js?v=8ddbf6af53" defer></script>
   <script src="resources/js/sample-wishes.js?v=7385c7e50e" defer></script>
   <script src="resources/js/tree-poster-layout.js?v=2f94a324f1" defer></script>
-  <script src="resources/js/main.js?v=a575074da4" defer></script>
+  <script src="resources/js/tree-download-art.js" defer></script>
+  <script src="resources/js/main.js?v=b1d7e1244c" defer></script>
   <script src="resources/js/fir-rebuilt-art.js?v=8446c1eec1" defer></script>
   <script src="resources/js/fir-rebuilt.js?v=a235b53108" defer></script>
 </head>
@@ -72,12 +73,13 @@
 
     <section id="purchase-event" class="artboard" aria-labelledby="purchase-heading" tabindex="-1">
       <h2 id="purchase-heading" class="sr-only">이벤트 2. 베베가드 나이트 오픈 특가</h2>
-      <img class="artwork" src="resources/images/purchase-event.webp" width="1440" height="5215" loading="lazy" decoding="async"
+      <img class="artwork" src="resources/images/purchase-v6.webp" width="1440" height="5436" loading="lazy" decoding="async"
         alt="베베가드 나이트 2박스 구매 시 킨도 에티켓 키트 증정. 밴드형 78,000원, 팬티형 102,000원.">
       <!-- 샘플 구매 링크입니다. 행사 상품이 확정되면 아래 href를 해당 URL로 교체하세요. -->
-      <a id="purchase-button" class="art-button" href="https://kindoh.co.kr/product/list.html?cate_no=534">
+      <a target="_blank" rel="noopener noreferrer" id="purchase-button" class="art-button" href="https://kindoh.co.kr/product/list.html?cate_no=534">
         <span class="sr-only">베베가드 나이트 구매하러 GO!</span>
       </a>
+      <a id="official-store" class="art-button" href="https://kindoh.co.kr/" target="_blank" rel="noopener noreferrer"><span class="sr-only">킨도 공식몰 바로가기</span></a>
     </section>
 
     <section class="artboard" aria-labelledby="notes-heading">
@@ -147,7 +149,7 @@
 
     <section id="wish-complete-panel" class="popup-panel artboard" aria-labelledby="wish-complete-heading" hidden>
       <h2 id="wish-complete-heading" class="sr-only" tabindex="-1">꿈꾸는 소원트리</h2>
-      <img class="artwork" src="resources/images/wish-complete.webp" width="1440" height="3219" loading="lazy"
+      <img class="artwork" src="resources/images/complete-v6.webp" width="1440" height="3219" loading="lazy"
         alt="소원 등록이 완료되었습니다. 소원은 소원트리에서 확인 가능합니다. 베베가드 나이트 2박스 구매 시 킨도 에티켓 키트를 증정합니다.">
       <img class="art-position completion-branches" src="resources/images/completion-branches.webp" width="304" height="473" loading="lazy" alt="">
       <img class="art-position completion-ornament" data-draft-art src="resources/images/wish-globe.webp" alt="">
@@ -156,9 +158,8 @@
         <span></span><span></span><span></span><span></span>
       </div>
       <span class="art-position globe-title" data-wish-title aria-hidden="true"></span>
-      <button class="art-button" type="button" data-scroll-target="wish-tree">
-        <span class="sr-only">소원 보러가기</span>
-      </button>
+      <button class="art-button completion-action" type="button" data-scroll-target="wish-tree">소원 보러가기</button>
+      <a id="save-tree-wish" class="art-button completion-action" download="꿈꾸는_소원트리.png">소원 저장하기</a>
       <button class="art-button" type="button" data-scroll-target="purchase-event">
         <span class="sr-only">구매 혜택 보러가기</span>
       </button>

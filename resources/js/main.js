@@ -323,7 +323,7 @@ form.addEventListener("submit", async event => {
       return;
     }
     // 먼저 합성한 PNG를 공유 화면에서 그대로 내려받습니다.
-    const [file] = await Promise.all([createOrnamentPng(kind, title),
+    const [file, treeFile] = await Promise.all([createOrnamentPng(kind, title), createTreeWishPng(kind, title),
       new Promise(resolve => setTimeout(resolve, 750))]);
     if (!stillOpen()) return;
     const register = () => stillOpen() && addWish(key, title, message, kind);
@@ -334,6 +334,9 @@ form.addEventListener("submit", async event => {
       return;
     }
     showTreeAfterClose = true;
+    const saveTree = document.querySelector("#save-tree-wish");
+    if (saveTree.hasAttribute("href")) URL.revokeObjectURL(saveTree.href);
+    saveTree.href = URL.createObjectURL(treeFile);
     submittedTitle = title;
     pngDownload.href = URL.createObjectURL(file);
     const titleLayout = wishCards.layout(document.createElement("canvas").getContext("2d"), title, 254, 148);
@@ -588,6 +591,25 @@ document.addEventListener("visibilitychange", () => {
   resetVideoExport();
 });
 
+
+async function createTreeWishPng(kind, title) {
+  const [background, ornament] = await Promise.all([
+    loadArt(wishTreeBackground), loadArt(ornamentArtwork[kind]), wishCards.fontReady
+  ]);
+  const canvas = document.createElement("canvas");
+  canvas.width = background.naturalWidth;
+  canvas.height = background.naturalHeight;
+  const context = canvas.getContext("2d");
+  context.drawImage(background, 0, 0);
+  // 완료 팝업과 같은 위치에 장식과 작성한 제목을 합성합니다.
+  context.translate(226, 270);
+  context.drawImage(ornament, 0, 0, 272, 441);
+  context.scale(272 / 535, 441 / 865);
+  wishCards.write(context, title, 266, 673, 254, 148);
+  const file = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+  if (!file) throw new Error("트리 이미지 저장 실패");
+  return file;
+}
 
 async function createOrnamentPng(kind, title = "") {
   const [ornament] = await Promise.all([loadArt(ornamentArtwork[kind]), wishCards.fontReady]);

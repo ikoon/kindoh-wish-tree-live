@@ -1,7 +1,7 @@
 :root {
   color-scheme: light;
   font-family: "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
-  background: #020921;
+  background: #FFFFFF;
 }
 
 * {
@@ -13,7 +13,7 @@ body {
 }
 
 .campaign {
-  width: min(100%, 1440px);
+  width: 67%;
   margin-inline: auto;
 }
 
@@ -537,3 +537,7 @@ html:has(.wish-dialog[open]) {
   #wish-compose-panel img { animation: compose-glow 1.4s ease-in-out infinite alternate; }
 }
 @keyframes compose-glow { to { opacity: .6; } }
+
+@media (max-width: 767px) {
+  .campaign { width: 100%; }
+}
