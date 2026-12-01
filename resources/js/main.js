@@ -600,6 +600,8 @@ async function createTreeWishPng(kind, title) {
   canvas.width = background.naturalWidth;
   canvas.height = background.naturalHeight;
   const context = canvas.getContext("2d");
+  context.fillStyle = "#f8efe8";
+  context.fillRect(0, 0, canvas.width, canvas.height);
   context.drawImage(background, 0, 0);
   // 공유 팝업 오른쪽 전체 트리에서 보이는 위치에 내 장식과 제목을 합성합니다.
   context.translate(324, 710);
