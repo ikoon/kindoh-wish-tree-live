@@ -731,7 +731,18 @@ document.addEventListener("keydown", event => {
   const track = slider.querySelector('.kit-track');
   const pages = [...slider.querySelectorAll('.kit-pages button')];
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  // 수정 시작: 양 끝에 연결용 사진을 두어 좌우로 무한 롤링합니다.
+  const slides = [...track.children];
+  function copySlide(image) {
+    const copy = image.cloneNode(false);
+    copy.alt = '';
+    copy.setAttribute('aria-hidden', 'true');
+    return copy;
+  }
+  track.prepend(copySlide(slides[slides.length - 1]));
+  track.append(copySlide(slides[0]));
   let active = 0;
+  let settleTimer;
   let visible = false;
   let pressed = false;
   let hovering = false;
@@ -747,16 +758,31 @@ document.addEventListener("keydown", event => {
   function slideStep() {
     return track.children[1].getBoundingClientRect().left - track.children[0].getBoundingClientRect().left;
   }
+  function moveTo(slot, behavior) {
+    track.scrollTo({left: slot * slideStep(), behavior});
+  }
   function go(index) {
-    const next = (index + pages.length) % pages.length;
-    track.scrollTo({left: next * slideStep(), behavior: motion.matches ? 'instant' : 'smooth'});
+    moveTo(index + 1, motion.matches ? 'instant' : 'smooth');
     schedule();
   }
+  function settle() {
+    const step = slideStep();
+    const slot = Math.round(track.scrollLeft / step);
+    if (pressed || Math.abs(track.scrollLeft - slot * step) > 1) return;
+    if (slot === 0) moveTo(slides.length, 'instant');
+    if (slot === slides.length + 1) moveTo(1, 'instant');
+  }
   track.addEventListener('scroll', () => {
-    active = Math.max(0, Math.min(pages.length - 1, Math.round(track.scrollLeft / slideStep())));
+    const slot = Math.round(track.scrollLeft / slideStep());
+    active = (slot - 1 + slides.length) % slides.length;
     pages.forEach((page, index) => page.setAttribute('aria-current', String(index === active)));
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(settle, 140);
     schedule();
   }, {passive: true});
+  track.addEventListener('scrollend', settle);
+  moveTo(1, 'instant');
+  // 수정 끝: 무한 롤링
   slider.querySelector('.kit-prev').onclick = () => go(active - 1);
   slider.querySelector('.kit-next').onclick = () => go(active + 1);
   pages.forEach((page, index) => page.onclick = () => go(index));
@@ -766,7 +792,7 @@ document.addEventListener("keydown", event => {
     go(active + (event.key === 'ArrowLeft' ? -1 : 1));
   });
   slider.addEventListener('pointerdown', () => { pressed = true; schedule(); });
-  for (const name of ['pointerup', 'pointercancel']) window.addEventListener(name, () => { pressed = false; schedule(); });
+  for (const name of ['pointerup', 'pointercancel']) window.addEventListener(name, () => { pressed = false; settle(); schedule(); });
   slider.addEventListener('pointerenter', event => { hovering = event.pointerType === 'mouse'; schedule(); });
   slider.addEventListener('pointerleave', () => { hovering = false; schedule(); });
   slider.addEventListener('focusin', schedule);
