@@ -738,65 +738,88 @@ document.addEventListener("keydown", event => {
   track.prepend(last);
   track.append(first);
 
-  let current = 0, visible = false, dragging = false;
-  let autoTimer, scrollTimer, destination = null;
-  function select(index) {
-    current = (index + count) % count;
-    dots.forEach((dot, i) => dot.setAttribute('aria-current', String(i === current)));
-  }
+  let current = 0, selected = 0, visible = false, dragging = false;
+  let autoTimer, scrollTimer, frame, moving = false;
+  const queue = [];
+  const wrap = index => (index + count) % count;
   const step = () => track.children[1].getBoundingClientRect().left - track.children[0].getBoundingClientRect().left;
-  function show(index, instant = false) {
-    clearTimeout(scrollTimer);
-    if (!instant) {
-      destination = index;
-      select(index);
-    }
-    track.scrollTo({left: (index + 1) * step(), behavior: instant || motion.matches ? 'instant' : 'smooth'});
-    if (!instant) scrollTimer = setTimeout(settled, 140);
+  const position = () => track.scrollLeft / step();
+  function select(index) {
+    selected = wrap(index);
+    dots.forEach((dot, i) => dot.setAttribute('aria-current', String(i === selected)));
   }
   function autoplay() {
     clearTimeout(autoTimer);
-    if (visible && !dragging && !document.hidden && !motion.matches) {
-      autoTimer = setTimeout(() => show(current + 1), 3000);
+    if (visible && !moving && !dragging && !document.hidden && !motion.matches) {
+      autoTimer = setTimeout(() => navigate(1), 3000);
     }
   }
-  const visibleIndex = () => Math.round(track.scrollLeft / step()) - 1;
-  function settled() {
-    if (dragging) return;
-    const index = visibleIndex();
-    if (destination !== null && index !== destination) return;
-    destination = null;
-    select(index);
-    if (current !== index) show(current, true); // 복제 사진에서 원본으로 연결
+  // 버튼 입력을 순서대로 처리하고, 복제 사진에 도착하면 같은 원본에서 다음 이동을 시작합니다.
+  function advance() {
+    if (!queue.length) { moving = false; autoplay(); return; }
+    moving = true;
+    const slot = current + 1 + queue.shift();
+    track.scrollTo({left: slot * step(), behavior: motion.matches ? 'instant' : 'smooth'});
+    function arrived() {
+      if (Math.abs(track.scrollLeft - slot * step()) > 1) {
+        frame = requestAnimationFrame(arrived);
+        return;
+      }
+      current = wrap(slot - 1);
+      if (slot !== current + 1) track.scrollTo({left: (current + 1) * step(), behavior: 'instant'});
+      frame = requestAnimationFrame(advance);
+    }
+    frame = requestAnimationFrame(arrived);
+  }
+  function navigate(direction) {
+    clearTimeout(autoTimer);
+    clearTimeout(scrollTimer);
+    queue.push(direction);
+    select(selected + direction);
+    if (!moving) advance();
+  }
+  function syncSwipe() {
+    if (moving) return;
+    const slot = Math.round(position());
+    current = wrap(slot - 1);
+    select(current);
+    if (!dragging && slot !== current + 1) track.scrollTo({left: (current + 1) * step(), behavior: 'instant'});
     autoplay();
   }
   track.onscroll = () => {
-    const next = (visibleIndex() + count) % count;
-    if (destination === null && current !== next) select(next);
+    if (moving) return;
+    select(Math.round(position()) - 1);
     clearTimeout(autoTimer);
     clearTimeout(scrollTimer);
-    scrollTimer = setTimeout(settled, 140);
+    scrollTimer = setTimeout(syncSwipe, 120);
   };
-  slider.querySelector('.kit-prev').onclick = () => show(current - 1);
-  slider.querySelector('.kit-next').onclick = () => show(current + 1);
-  dots.forEach((dot, i) => dot.onclick = () => show(i));
+  slider.querySelector('.kit-prev').onclick = () => navigate(-1);
+  slider.querySelector('.kit-next').onclick = () => navigate(1);
+  dots.forEach((dot, i) => dot.onclick = () => {
+    const distance = wrap(i - selected);
+    if (distance) navigate(distance === 1 ? 1 : -1);
+  });
   slider.onkeydown = event => {
     if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
     event.preventDefault();
-    show(current + (event.key === 'ArrowLeft' ? -1 : 1));
+    navigate(event.key === 'ArrowLeft' ? -1 : 1);
   };
-  track.addEventListener('wheel', () => { destination = null; }, {passive: true});
-  slider.onpointerdown = () => { destination = null; dragging = true; clearTimeout(autoTimer); };
-  function release() {
-    if (!dragging) return;
-    dragging = false;
-    autoplay();
+  function interrupt() {
+    cancelAnimationFrame(frame);
+    queue.length = 0;
+    moving = false;
+    track.scrollTo({left: track.scrollLeft, behavior: 'instant'});
+    syncSwipe();
   }
+  track.onpointerdown = () => { dragging = true; interrupt(); };
+  track.addEventListener('wheel', () => { if (moving) interrupt(); }, {passive: true});
+  function release() { if (dragging) { dragging = false; autoplay(); } }
   window.addEventListener('pointerup', release);
   window.addEventListener('pointercancel', release);
+  window.addEventListener('resize', () => { if (moving) interrupt(); });
   document.addEventListener('visibilitychange', autoplay);
   motion.addEventListener('change', autoplay);
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; autoplay(); }).observe(slider);
-  show(0, true);
+  track.scrollTo({left: step(), behavior: 'instant'});
 })();
 // ==================== 에티켓 키트 슬라이더 : end ====================
