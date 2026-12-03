@@ -743,13 +743,17 @@ document.addEventListener("keydown", event => {
       timer = setTimeout(() => go(active + 1), 4500);
     }
   }
+  // 모바일에서는 사진 사이 간격까지 포함한 실제 시작점에 맞춥니다.
+  function slideStep() {
+    return track.children[1].getBoundingClientRect().left - track.children[0].getBoundingClientRect().left;
+  }
   function go(index) {
     const next = (index + pages.length) % pages.length;
-    track.scrollTo({left: next * track.getBoundingClientRect().width, behavior: motion.matches ? 'instant' : 'smooth'});
+    track.scrollTo({left: next * slideStep(), behavior: motion.matches ? 'instant' : 'smooth'});
     schedule();
   }
   track.addEventListener('scroll', () => {
-    active = Math.max(0, Math.min(pages.length - 1, Math.round(track.scrollLeft / track.getBoundingClientRect().width)));
+    active = Math.max(0, Math.min(pages.length - 1, Math.round(track.scrollLeft / slideStep())));
     pages.forEach((page, index) => page.setAttribute('aria-current', String(index === active)));
     schedule();
   }, {passive: true});
