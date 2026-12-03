@@ -564,11 +564,38 @@ section#purchase-event { --art-height: 5120; }
 .kit-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; width: 77.986111%; margin-left: 11.041667%; border-radius: 3% / 5%; }
 .kit-track::-webkit-scrollbar { display: none; }
 .kit-track img { display: block; flex: 0 0 100%; width: 100%; min-width: 0; height: auto; scroll-snap-align: center; }
-.kit-arrow { position: absolute; top: 50%; transform: translate(-50%, -50%); display: grid; place-items: center; width: clamp(32px, 5%, 52px); aspect-ratio: 1; border: 0; border-radius: 50%; background: #fffffff0; color: #514940; box-shadow: 0 1px 7px #0002; cursor: pointer; }
-.kit-arrow::after { content: ''; width: 28%; height: 28%; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); }
+/* 수정 시작: 원형 버튼 중앙의 좌우 화살표 */
+.kit-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: clamp(32px, 5%, 52px);
+  aspect-ratio: 1;
+  padding: 0;
+  appearance: none;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: #817b78;
+  box-shadow: 0 1px 7px #0002;
+  cursor: pointer;
+}
+.kit-arrow svg {
+  display: block;
+  width: 50%;
+  height: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
 .kit-prev { left: 11.04%; }
-.kit-prev::after { transform: rotate(135deg); }
 .kit-next { left: 89.03%; }
+/* 수정 끝: 원형 버튼 중앙의 좌우 화살표 */
 .kit-pages { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); display: flex; align-items: center; }
 .kit-pages button { background: transparent; border: 0; padding: 0 3px; min-height: 24px; cursor: pointer; }
 .kit-pages button::after { content: ''; display: block; width: 8px; height: 8px; border-radius: 8px; background: #c9c2b5; }
