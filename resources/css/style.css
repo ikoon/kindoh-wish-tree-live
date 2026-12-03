@@ -556,23 +556,22 @@ html:not(.pointer-focus) .art-input:focus-visible {
   outline-offset: 2px;
 }
 
-/* 수정 시작: 에티켓 키트 PNG 슬라이더 및 구매 링크 */
+/* ==================== 에티켓 키트 슬라이더 : srt ==================== */
 section#purchase-event { --art-height: 5120; }
 #purchase-event #purchase-button { --x: 126; --y: 4853; --w: 612; --h: 125; }
 #purchase-event #official-store { --x: 796; --y: 4855; --w: 520; --h: 123; }
 .kit-slider { position: relative; background: #ffffe1; }
 .kit-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; width: 77.986111%; margin-left: 11.041667%; border-radius: 3% / 5%; }
-/* 수정 시작: 모바일에서 스크롤 정지 시 옆 사진의 가장자리 가리기 */
+/* 모바일에서 스크롤 정지 시 옆 사진의 가장자리 가리기 */
 .kit-track {
   clip-path: inset(0 1.5px round 3% / 5%);
 }
 @media (max-width: 767px), (hover: none) and (pointer: coarse) {
   .kit-track { column-gap: 12px; }
 }
-/* 수정 끝: 모바일 슬라이드 경계 */
 .kit-track::-webkit-scrollbar { display: none; }
 .kit-track img { display: block; flex: 0 0 100%; width: 100%; min-width: 0; height: auto; scroll-snap-align: center; }
-/* 수정 시작: 원형 버튼 중앙의 좌우 화살표 */
+/* 원형 버튼 중앙의 좌우 화살표 */
 .kit-arrow {
   position: absolute;
   top: 50%;
@@ -603,9 +602,8 @@ section#purchase-event { --art-height: 5120; }
 }
 .kit-prev { left: 11.04%; }
 .kit-next { left: 89.03%; }
-/* 수정 끝: 원형 버튼 중앙의 좌우 화살표 */
 .kit-pages { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); display: flex; align-items: center; }
 .kit-pages button { background: transparent; border: 0; padding: 0 3px; min-height: 24px; cursor: pointer; }
 .kit-pages button::after { content: ''; display: block; width: 8px; height: 8px; border-radius: 8px; background: #c9c2b5; }
 .kit-pages [aria-current="true"]::after { width: 25px; background: #746c60; }
-/* 수정 끝: 에티켓 키트 PNG 슬라이더 및 구매 링크 */
+/* ==================== 에티켓 키트 슬라이더 : end ==================== */
