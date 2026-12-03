@@ -749,9 +749,9 @@ document.addEventListener("keydown", event => {
 
   function schedule() {
     clearTimeout(timer);
-    // 수정 시작: 클릭·스와이프 후에도 4.5초 뒤 자동 롤링을 이어갑니다.
+    // 수정 시작: 클릭·스와이프 후에도 3초 뒤 자동 롤링을 이어갑니다.
     if (visible && !pressed && !document.hidden && !motion.matches) {
-      timer = setTimeout(() => go(active + 1), 4500);
+      timer = setTimeout(() => go(active + 1), 3000);
     }
   }
   // 수정 끝: 자동 롤링
