@@ -729,71 +729,59 @@ document.addEventListener("keydown", event => {
 (() => {
   const slider = document.querySelector('.kit-slider');
   const track = slider.querySelector('.kit-track');
-  const pages = [...slider.querySelectorAll('.kit-pages button')];
+  const dots = [...slider.querySelectorAll('.kit-pages button')];
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  // 양 끝에 연결용 사진을 두어 좌우로 무한 롤링합니다.
-  const slides = [...track.children];
-  function copySlide(image) {
-    const copy = image.cloneNode(false);
-    copy.alt = '';
-    copy.setAttribute('aria-hidden', 'true');
-    return copy;
-  }
-  track.prepend(copySlide(slides[slides.length - 1]));
-  track.append(copySlide(slides[0]));
-  let active = 0;
-  let settleTimer;
-  let visible = false;
-  let pressed = false;
-  let timer;
+  const count = dots.length;
+  const first = track.firstElementChild.cloneNode();
+  const last = track.lastElementChild.cloneNode();
+  first.inert = last.inert = true;
+  track.prepend(last);
+  track.append(first);
 
-  function schedule() {
-    clearTimeout(timer);
-    // 클릭·스와이프 후에도 3초 뒤 자동 롤링을 이어갑니다.
-    if (visible && !pressed && !document.hidden && !motion.matches) {
-      timer = setTimeout(() => go(active + 1), 3000);
+  let current = 0, visible = false, dragging = false;
+  let autoTimer, scrollTimer;
+  const step = () => track.children[1].getBoundingClientRect().left - track.children[0].getBoundingClientRect().left;
+  function show(index, instant = false) {
+    track.scrollTo({left: (index + 1) * step(), behavior: instant || motion.matches ? 'instant' : 'smooth'});
+  }
+  function autoplay() {
+    clearTimeout(autoTimer);
+    if (visible && !dragging && !document.hidden && !motion.matches) {
+      autoTimer = setTimeout(() => show(current + 1), 3000);
     }
   }
-  // 모바일에서는 사진 사이 간격까지 포함한 실제 시작점에 맞춥니다.
-  function slideStep() {
-    return track.children[1].getBoundingClientRect().left - track.children[0].getBoundingClientRect().left;
+  function settled() {
+    if (dragging) return;
+    const index = Math.round(track.scrollLeft / step()) - 1;
+    current = (index + count) % count;
+    if (current !== index) show(current, true); // 끝의 복제 사진에서 같은 원본으로 연결
+    dots.forEach((dot, i) => dot.setAttribute('aria-current', String(i === current)));
+    autoplay();
   }
-  function moveTo(slot, behavior) {
-    track.scrollTo({left: slot * slideStep(), behavior});
-  }
-  function go(index) {
-    moveTo(index + 1, motion.matches ? 'instant' : 'smooth');
-    schedule();
-  }
-  function settle() {
-    const step = slideStep();
-    const slot = Math.round(track.scrollLeft / step);
-    if (pressed || Math.abs(track.scrollLeft - slot * step) > 1) return;
-    if (slot === 0) moveTo(slides.length, 'instant');
-    if (slot === slides.length + 1) moveTo(1, 'instant');
-  }
-  track.addEventListener('scroll', () => {
-    const slot = Math.round(track.scrollLeft / slideStep());
-    active = (slot - 1 + slides.length) % slides.length;
-    pages.forEach((page, index) => page.setAttribute('aria-current', String(index === active)));
-    clearTimeout(settleTimer);
-    settleTimer = setTimeout(settle, 140);
-    schedule();
-  }, {passive: true});
-  track.addEventListener('scrollend', settle);
-  moveTo(1, 'instant');
-  slider.querySelector('.kit-prev').onclick = () => go(active - 1);
-  slider.querySelector('.kit-next').onclick = () => go(active + 1);
-  pages.forEach((page, index) => page.onclick = () => go(index));
-  slider.addEventListener('keydown', event => {
+  track.onscroll = () => {
+    clearTimeout(autoTimer);
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(settled, 140);
+  };
+  slider.querySelector('.kit-prev').onclick = () => show(current - 1);
+  slider.querySelector('.kit-next').onclick = () => show(current + 1);
+  dots.forEach((dot, i) => dot.onclick = () => show(i));
+  slider.onkeydown = event => {
     if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
     event.preventDefault();
-    go(active + (event.key === 'ArrowLeft' ? -1 : 1));
-  });
-  slider.addEventListener('pointerdown', () => { pressed = true; schedule(); });
-  for (const name of ['pointerup', 'pointercancel']) window.addEventListener(name, () => { pressed = false; settle(); schedule(); });
-  document.addEventListener('visibilitychange', schedule);
-  motion.addEventListener('change', schedule);
-  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; schedule(); }).observe(slider);
+    show(current + (event.key === 'ArrowLeft' ? -1 : 1));
+  };
+  slider.onpointerdown = () => { dragging = true; clearTimeout(autoTimer); };
+  function release() {
+    if (!dragging) return;
+    dragging = false;
+    autoplay();
+  }
+  window.addEventListener('pointerup', release);
+  window.addEventListener('pointercancel', release);
+  document.addEventListener('visibilitychange', autoplay);
+  motion.addEventListener('change', autoplay);
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; autoplay(); }).observe(slider);
+  show(0, true);
 })();
 // ==================== 에티켓 키트 슬라이더 : end ====================
