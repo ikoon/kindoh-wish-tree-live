@@ -725,13 +725,13 @@ document.addEventListener("keydown", event => {
   }
 }, true);
 
-// 수정 시작: 에티켓 키트 슬라이더 (터치, 화살표, 페이지 표시, 자동 재생)
+// ==================== 에티켓 키트 슬라이더 : srt ====================
 (() => {
   const slider = document.querySelector('.kit-slider');
   const track = slider.querySelector('.kit-track');
   const pages = [...slider.querySelectorAll('.kit-pages button')];
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  // 수정 시작: 양 끝에 연결용 사진을 두어 좌우로 무한 롤링합니다.
+  // 양 끝에 연결용 사진을 두어 좌우로 무한 롤링합니다.
   const slides = [...track.children];
   function copySlide(image) {
     const copy = image.cloneNode(false);
@@ -749,12 +749,11 @@ document.addEventListener("keydown", event => {
 
   function schedule() {
     clearTimeout(timer);
-    // 수정 시작: 클릭·스와이프 후에도 3초 뒤 자동 롤링을 이어갑니다.
+    // 클릭·스와이프 후에도 3초 뒤 자동 롤링을 이어갑니다.
     if (visible && !pressed && !document.hidden && !motion.matches) {
       timer = setTimeout(() => go(active + 1), 3000);
     }
   }
-  // 수정 끝: 자동 롤링
   // 모바일에서는 사진 사이 간격까지 포함한 실제 시작점에 맞춥니다.
   function slideStep() {
     return track.children[1].getBoundingClientRect().left - track.children[0].getBoundingClientRect().left;
@@ -783,7 +782,6 @@ document.addEventListener("keydown", event => {
   }, {passive: true});
   track.addEventListener('scrollend', settle);
   moveTo(1, 'instant');
-  // 수정 끝: 무한 롤링
   slider.querySelector('.kit-prev').onclick = () => go(active - 1);
   slider.querySelector('.kit-next').onclick = () => go(active + 1);
   pages.forEach((page, index) => page.onclick = () => go(index));
@@ -798,4 +796,4 @@ document.addEventListener("keydown", event => {
   motion.addEventListener('change', schedule);
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; schedule(); }).observe(slider);
 })();
-// 수정 끝: 에티켓 키트 슬라이더
+// ==================== 에티켓 키트 슬라이더 : end ====================
