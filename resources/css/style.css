@@ -562,6 +562,11 @@ section#purchase-event { --art-height: 5120; }
 #purchase-event #official-store { --x: 796; --y: 4855; --w: 520; --h: 123; }
 .kit-slider { position: relative; background: #ffffe1; }
 .kit-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; width: 77.986111%; margin-left: 11.041667%; border-radius: 3% / 5%; }
+/* 수정 시작: 모바일에서 스크롤 정지 시 옆 사진의 가장자리 가리기 */
+.kit-track {
+  clip-path: inset(0 1.5px round 3% / 5%);
+}
+/* 수정 끝: 모바일 슬라이드 경계 */
 .kit-track::-webkit-scrollbar { display: none; }
 .kit-track img { display: block; flex: 0 0 100%; width: 100%; min-width: 0; height: auto; scroll-snap-align: center; }
 /* 수정 시작: 원형 버튼 중앙의 좌우 화살표 */
