@@ -739,10 +739,20 @@ document.addEventListener("keydown", event => {
   track.append(first);
 
   let current = 0, visible = false, dragging = false;
-  let autoTimer, scrollTimer;
+  let autoTimer, scrollTimer, destination = null;
+  function select(index) {
+    current = (index + count) % count;
+    dots.forEach((dot, i) => dot.setAttribute('aria-current', String(i === current)));
+  }
   const step = () => track.children[1].getBoundingClientRect().left - track.children[0].getBoundingClientRect().left;
   function show(index, instant = false) {
+    clearTimeout(scrollTimer);
+    if (!instant) {
+      destination = index;
+      select(index);
+    }
     track.scrollTo({left: (index + 1) * step(), behavior: instant || motion.matches ? 'instant' : 'smooth'});
+    if (!instant) scrollTimer = setTimeout(settled, 140);
   }
   function autoplay() {
     clearTimeout(autoTimer);
@@ -750,15 +760,19 @@ document.addEventListener("keydown", event => {
       autoTimer = setTimeout(() => show(current + 1), 3000);
     }
   }
+  const visibleIndex = () => Math.round(track.scrollLeft / step()) - 1;
   function settled() {
     if (dragging) return;
-    const index = Math.round(track.scrollLeft / step()) - 1;
-    current = (index + count) % count;
-    if (current !== index) show(current, true); // 끝의 복제 사진에서 같은 원본으로 연결
-    dots.forEach((dot, i) => dot.setAttribute('aria-current', String(i === current)));
+    const index = visibleIndex();
+    if (destination !== null && index !== destination) return;
+    destination = null;
+    select(index);
+    if (current !== index) show(current, true); // 복제 사진에서 원본으로 연결
     autoplay();
   }
   track.onscroll = () => {
+    const next = (visibleIndex() + count) % count;
+    if (destination === null && current !== next) select(next);
     clearTimeout(autoTimer);
     clearTimeout(scrollTimer);
     scrollTimer = setTimeout(settled, 140);
@@ -771,7 +785,8 @@ document.addEventListener("keydown", event => {
     event.preventDefault();
     show(current + (event.key === 'ArrowLeft' ? -1 : 1));
   };
-  slider.onpointerdown = () => { dragging = true; clearTimeout(autoTimer); };
+  track.addEventListener('wheel', () => { destination = null; }, {passive: true});
+  slider.onpointerdown = () => { destination = null; dragging = true; clearTimeout(autoTimer); };
   function release() {
     if (!dragging) return;
     dragging = false;
