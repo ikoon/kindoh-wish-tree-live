@@ -745,15 +745,16 @@ document.addEventListener("keydown", event => {
   let settleTimer;
   let visible = false;
   let pressed = false;
-  let hovering = false;
   let timer;
 
   function schedule() {
     clearTimeout(timer);
-    if (visible && !pressed && !hovering && !slider.contains(document.activeElement) && !document.hidden && !motion.matches) {
+    // 수정 시작: 클릭·스와이프 후에도 4.5초 뒤 자동 롤링을 이어갑니다.
+    if (visible && !pressed && !document.hidden && !motion.matches) {
       timer = setTimeout(() => go(active + 1), 4500);
     }
   }
+  // 수정 끝: 자동 롤링
   // 모바일에서는 사진 사이 간격까지 포함한 실제 시작점에 맞춥니다.
   function slideStep() {
     return track.children[1].getBoundingClientRect().left - track.children[0].getBoundingClientRect().left;
@@ -793,10 +794,6 @@ document.addEventListener("keydown", event => {
   });
   slider.addEventListener('pointerdown', () => { pressed = true; schedule(); });
   for (const name of ['pointerup', 'pointercancel']) window.addEventListener(name, () => { pressed = false; settle(); schedule(); });
-  slider.addEventListener('pointerenter', event => { hovering = event.pointerType === 'mouse'; schedule(); });
-  slider.addEventListener('pointerleave', () => { hovering = false; schedule(); });
-  slider.addEventListener('focusin', schedule);
-  slider.addEventListener('focusout', () => queueMicrotask(schedule));
   document.addEventListener('visibilitychange', schedule);
   motion.addEventListener('change', schedule);
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; schedule(); }).observe(slider);
